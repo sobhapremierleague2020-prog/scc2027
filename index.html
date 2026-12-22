@@ -104,6 +104,16 @@ h2{font-size:28px;color:var(--navy)}
 </style>
 </head>
 <body>
+<div class="crop hide" id="crop" role="dialog" aria-modal="true" aria-labelledby="crop-t">
+  <div class="crop-in">
+    <h2 class="q" id="crop-t" style="color:#fff">Fit your face in the circle</h2>
+    <p class="crop-s">Drag to move · pinch or use the slider to zoom</p>
+    <div class="stage" id="stage"><canvas id="cropc"></canvas><div class="ring"></div></div>
+    <div class="zoom"><span>−</span><input type="range" id="zoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><span>+</span></div>
+    <div class="crop-b"><button type="button" class="btn ghost" id="crop-x">Choose another</button><button type="button" class="btn red" id="crop-ok">Use this photo</button></div>
+  </div>
+</div>
+
 <div class="app">
 
   <!-- laptop brand side -->
@@ -210,14 +220,14 @@ h2{font-size:28px;color:var(--navy)}
 .pick.done{border-style:solid;border-color:var(--ok)}
 .pick .ph{width:74px;height:74px;border-radius:14px;background:#eef1f8;display:grid;place-items:center;flex:none;overflow:hidden;color:#8b95ad}
 .pick .ph.round{border-radius:50%}
-.pick .ph img{width:100%;height:100%;object-fit:cover}
+.pick .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
 .pick .ph svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.8}
 .pick b{display:block;color:var(--navy);font-size:15px}
 .pick small{color:var(--mute);font-size:12.5px;display:block}
 .idok{background:#e8f8f0;border:1px solid #b9e8d1;color:#0b6b43;border-radius:12px;padding:9px 12px;font-size:14px;margin-top:8px}
 .idok a{color:var(--navy);font-weight:700}
 .review{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px;display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center}
-.review img{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#eef1f8}
+.review img{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:50% 30%;background:#eef1f8}
 .review b{color:var(--navy);font-size:17px;display:block}
 .review small{color:var(--mute);display:block;font-size:13px}
 .agree{display:flex;gap:12px;align-items:flex-start;background:#fff7e0;border:1px solid #ffe3a3;border-radius:14px;padding:12px;font-size:14px;margin-top:12px;cursor:pointer}
@@ -335,6 +345,20 @@ h2{font-size:28px;color:var(--navy)}
 .day.all input:checked+span{background:var(--red);border-color:var(--red);border-style:solid}
 .lbl .opt{font-weight:500;color:var(--mute)}
 @media (max-height:720px){.day span{padding:5px 6px}.step[data-k="avail"] .sub{font-size:13.5px}}
+</style>
+<style>
+.crop{position:fixed;inset:0;z-index:60;background:#081022;display:flex;align-items:center;justify-content:center;padding:16px}
+.crop-in{width:100%;max-width:420px;text-align:center}
+.crop-s{color:#c7d1ea;font-size:13.5px;margin:4px 0 12px}
+.stage{position:relative;margin:0 auto;border-radius:18px;overflow:hidden;background:#000;touch-action:none;cursor:grab;width:var(--st,300px);height:var(--st,300px)}
+.stage canvas{display:block;width:100%;height:100%}
+.ring{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle closest-side at 50% 50%,transparent 91.5%,rgba(8,14,34,.62) 92%)}
+.ring::after{content:"";position:absolute;left:4%;top:4%;width:92%;height:92%;border-radius:50%;border:3px solid var(--gold);box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+.zoom{display:flex;align-items:center;gap:10px;margin:14px auto 0;max-width:var(--st,300px);color:#fff;font-weight:800;font-size:20px}
+.zoom input{flex:1;accent-color:var(--gold);height:30px}
+.crop-b{display:flex;gap:10px;margin-top:14px}
+.crop-b .btn{flex:1}
+.crop .btn.ghost{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)}
 </style>
 <style>
 .busy{display:inline-block;width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
@@ -874,6 +898,50 @@ function canvasOf(img, max){
   return [c, x];
 }
 /* square-ish photo, max 600px, JPEG ~40-70 KB */
+/* face cropper: the player drags/zooms so the face sits in the circle; saves a 480x480 square */
+function cropPhoto(img){
+  return new Promise(done => {
+    const box = $("crop"), st = $("stage"), cv = $("cropc"), zm = $("zoom");
+    const size = Math.max(220, Math.min(innerWidth - 32, innerHeight - 250, 380));
+    box.style.setProperty("--st", size + "px");
+    const dpr = Math.min(2, devicePixelRatio || 1); cv.width = cv.height = Math.round(size * dpr);
+    const x = cv.getContext("2d"), W = img.naturalWidth, H = img.naturalHeight;
+    const base = Math.max(size / W, size / H);          // "cover" scale
+    let z = 1, cx = W / 2, cy = Math.min(H / 2, Math.max(size / base / 2, H * 0.38));  // start a little above centre: faces sit high in most photos
+    const clamp = () => { const half = size / (base * z) / 2; cx = Math.min(W - half, Math.max(half, cx)); cy = Math.min(H - half, Math.max(half, cy)); };
+    const draw = () => { clamp(); const k = base * z * dpr; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = "#000"; x.fillRect(0, 0, cv.width, cv.height);
+      x.setTransform(k, 0, 0, k, cv.width / 2 - cx * k, cv.height / 2 - cy * k); x.drawImage(img, 0, 0); };
+    zm.value = 1; draw();
+    const pts = new Map(); let pinch0 = 0, z0 = 1;
+    const down = e => { st.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); z0 = z; } };
+    const move = e => { if (!pts.has(e.pointerId)) return; const p = pts.get(e.pointerId);
+      if (pts.size === 1) { const k = base * z; cx -= (e.clientX - p[0]) / k; cy -= (e.clientY - p[1]) / k; }
+      pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pts.size === 2 && pinch0) { const [a, b] = [...pts.values()]; z = Math.min(4, Math.max(1, z0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch0)); zm.value = z; }
+      draw(); };
+    const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch0 = 0; };
+    const wheel = e => { e.preventDefault(); z = Math.min(4, Math.max(1, z * (e.deltaY < 0 ? 1.08 : 0.92))); zm.value = z; draw(); };
+    const slide = () => { z = +zm.value; draw(); };
+    const finish = ok => {
+      st.removeEventListener("pointerdown", down); st.removeEventListener("pointermove", move); st.removeEventListener("pointerup", up); st.removeEventListener("pointercancel", up);
+      st.removeEventListener("wheel", wheel); zm.removeEventListener("input", slide); $("crop-ok").onclick = $("crop-x").onclick = null;
+      box.classList.add("hide"); document.removeEventListener("keydown", key);
+      if (!ok) return done("");
+      const out = 480, c = document.createElement("canvas"); c.width = c.height = out;
+      const k = out / (size / (base * z)), o = c.getContext("2d"); o.fillStyle = "#fff"; o.fillRect(0, 0, out, out);
+      o.setTransform(k, 0, 0, k, out / 2 - cx * k, out / 2 - cy * k); o.drawImage(img, 0, 0);
+      let q = 0.78, d = c.toDataURL("image/jpeg", q);
+      while (d.length > 95000 && q > 0.4) { q -= 0.08; d = c.toDataURL("image/jpeg", q); }
+      done(d);
+    };
+    const key = e => { if (e.key === "Escape") finish(false); if (e.key === "Enter") finish(true); };
+    st.addEventListener("pointerdown", down); st.addEventListener("pointermove", move); st.addEventListener("pointerup", up); st.addEventListener("pointercancel", up);
+    st.addEventListener("wheel", wheel, { passive: false }); zm.addEventListener("input", slide);
+    $("crop-ok").onclick = () => finish(true); $("crop-x").onclick = () => { finish(false); $("file-photo").click(); };
+    document.addEventListener("keydown", key);
+    box.classList.remove("hide"); $("crop-ok").focus({ preventScroll: true });
+  });
+}
 function compressPhoto(img){
   const side = Math.min(img.naturalWidth, img.naturalHeight * 1.25);
   const sw = side, sh = Math.min(img.naturalHeight, side / 0.8);
@@ -925,8 +993,10 @@ $("file-photo").addEventListener("change", async e => {
   try {
     const img = await loadImg(f);
     if (Math.min(img.naturalWidth, img.naturalHeight) < 250) throw new Error("small");
-    S.photo = compressPhoto(img);
-    if (isBlank(S.photo)) throw new Error("blank");
+    const d = await cropPhoto(img);
+    if (!d) { if (!S.photo) $("pt-photo").textContent = "Add player photo"; else $("pt-photo").textContent = "Looking great!"; return; }
+    if (isBlank(d)) throw new Error("blank");
+    S.photo = d;
     $("ph-photo").innerHTML = `<img src="${S.photo}" alt="Player photo">`;
     $("pick-photo").classList.add("done");
     $("pt-photo").textContent = "Looking great!"; saveDraft();

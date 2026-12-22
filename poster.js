@@ -124,7 +124,7 @@
     const cx = 540, cy = 455, R = 160;
     x.beginPath(); x.arc(cx, cy, R + 14, 0, 7); x.fillStyle = C.gold; x.fill();
     x.beginPath(); x.arc(cx, cy, R + 4, 0, 7); x.fillStyle = C.navy; x.fill();
-    if (ph) { x.save(); x.beginPath(); x.arc(cx, cy, R, 0, 7); x.clip(); const k = Math.max(2 * R / ph.width, 2 * R / ph.height); x.drawImage(ph, cx - ph.width * k / 2, cy - ph.height * k / 2, ph.width * k, ph.height * k); x.restore(); }
+    if (ph) { x.save(); x.beginPath(); x.arc(cx, cy, R, 0, 7); x.clip(); const k = Math.max(2 * R / ph.width, 2 * R / ph.height), dw = ph.width * k, dh = ph.height * k; x.drawImage(ph, cx - dw / 2, cy - R - (dh - 2 * R) * 0.3, dw, dh); x.restore(); }
     // kicker badge
     x.font = `800 30px ${D}`; const kw = x.measureText(S.kicker).width + 48;
     x.fillStyle = C.gold; rr(x, cx - kw / 2, cy + R - 10, kw, 50, 25); x.fill();
