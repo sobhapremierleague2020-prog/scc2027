@@ -76,6 +76,19 @@ main{position:relative;overflow:hidden}
 .count div{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:8px 10px;min-width:66px;text-align:center;color:#fff}
 .count b{display:block;font:800 30px "Saira Condensed",Inter;line-height:1}
 .count small{color:#aebbd9;font-size:11px}
+.cdl{font:700 12px Inter,sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin:0 0 8px;text-align:center}
+.cdl i{font-style:normal;display:block;letter-spacing:0;text-transform:none;color:#c7d1ea;font-weight:600;font-size:12px;margin-top:3px}
+.count.shut div{min-width:auto;padding:10px 16px}
+.dl{display:flex;align-items:center;gap:10px;background:#fff7df;border:1px solid #ffe08a;color:#6b4d00;border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:13.5px;font-weight:600}
+.dl b{color:#3d2c00}
+.dl.hot{background:#ffe9ec;border-color:#ffb3be;color:#8a0f22;animation:pulse 2s ease-in-out infinite}
+.dl.hot b{color:#8a0f22}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(224,35,61,.12)}}
+.closed{text-align:center;padding:28px 18px;background:#fff;border:1px solid var(--line);border-radius:20px}
+.closed .big{font-size:44px}
+.closed h2{margin:6px 0}
+.closed p{color:var(--mute);font-size:14px;margin:6px 0}
+.closed a{color:var(--navy);font-weight:700;text-decoration:none}
 .facts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%;max-width:420px}
 .facts div{background:rgba(255,255,255,.07);border-radius:12px;padding:8px 10px;text-align:left}
 .facts b{display:block;font:700 19px "Saira Condensed",Inter;color:var(--gold)}
@@ -99,7 +112,8 @@ h2{font-size:28px;color:var(--navy)}
     <span class="tag">8th Edition · Intra-Apartment Block Tournament</span>
     <h1>Sobha Cricket <span>Carnival</span> 2027</h1>
     <p>One community. Many teams. One championship.</p>
-    <div class="count" data-count></div>
+    <div class="cdl" data-cdl>Registration closes in</div>
+<div class="count" data-count></div>
     <div class="facts">
       <div><b>16–24 Jan</b><small>Tournament</small></div>
       <div><b>9 & 10 Jan</b><small>Warm-up matches</small></div>
@@ -138,7 +152,8 @@ h2{font-size:28px;color:var(--navy)}
           <img src="logo.webp" alt="Sobha Cricket Carnival logo" width="170" height="170">
           <h1>Sobha Cricket <span>Carnival</span> 2027</h1>
           <p>8th edition · One community. Many teams. One championship.</p>
-          <div class="count" data-count></div>
+          <div class="cdl" data-cdl>Registration closes in</div>
+<div class="count" data-count></div>
           <button class="btn red wide" data-go="register">Register as a player</button>
         </div>
         <div class="mini">
@@ -212,6 +227,8 @@ h2{font-size:28px;color:var(--navy)}
 </style>
       <!-- REGISTER -->
       <section class="view" id="v-register" aria-label="Register">
+        <div class="closed" id="closed" hidden><div class="big">🏁</div><h2>Registrations are closed</h2><p>Player registration for Sobha Cricket Carnival 2027 closed on 3 Jan 2027.</p><p>Thank you for the huge response! See you at the ground from 16 Jan. 🏏</p><p>Questions? Vineeth Jayachandran <a href="tel:+919444600158">94446 00158</a> · G K Pillai <a href="tel:+918618401897">86184 01897</a></p></div>
+        <div class="dl" id="dl">⏳ <span id="dl-t">Registration closes on <b>3 Jan 2027, 11:59 PM</b></span></div>
         <div class="prog"><div class="bar"><i id="pbar"></i></div><small id="ptxt">Step 1 of 5</small></div>
         <form id="f" novalidate>
 
@@ -377,6 +394,7 @@ h3{font-size:22px;color:var(--navy);margin:18px 0 0}
         <h2>Key dates</h2>
         <p class="sub">15 league matches, 4 playoffs, and kids cricket on finals day.</p>
         <div class="sched">
+          <div class="final"><b>3 Jan · 11:59 PM</b><span>Last date for player registration</span></div>
           <div><b>9 & 10 Jan</b><span>Warm-up matches</span></div>
           <div><b>16 Jan · 7:00 PM</b><span>Inauguration, Match 1 at 7:30</span></div>
           <div><b>16–23 Jan</b><span>League stage · 15 matches</span></div>
@@ -428,15 +446,38 @@ $("blocks").innerHTML = BLOCKS.map(b => `<button type="button" class="chip" data
 $("teams").innerHTML = TEAMS.map(([n,f]) => `<figure><img src="${f}.webp" alt="${n} logo" loading="lazy" width="110" height="110"><figcaption>${n}</figcaption></figure>`).join("");
 $("roll").innerHTML = CHAMPS.map(([y,t]) => `<div class="${y===2027?'star':''}"><b>${y}</b><span>${t}</span></div>`).join("");
 
-/* countdown */
-const start = new Date("2027-01-16T19:00:00+05:30").getTime();
-const counters = document.querySelectorAll("[data-count]");
+/* countdown to registration close */
+const CLOSE = new Date("2027-01-03T23:59:59+05:30").getTime();
+const counters = document.querySelectorAll("[data-count]"), cdls = document.querySelectorAll("[data-cdl]");
+let wasClosed = null;
+function isClosed(){ return Date.now() > CLOSE; }
 function tick(){
-  const s = Math.max(0, (start - Date.now()) / 1000);
-  const html = [[Math.floor(s/86400),"days"],[Math.floor(s%86400/3600),"hours"],[Math.floor(s%3600/60),"mins"]].map(([v,l]) => `<div><b>${v}</b><small>${l}</small></div>`).join("");
-  counters.forEach(c => c.innerHTML = html);
+  const s = Math.max(0, Math.floor((CLOSE - Date.now()) / 1000)), shut = s === 0;
+  if (shut) {
+    counters.forEach(c => { c.classList.add("shut"); c.innerHTML = '<div><b>Closed</b><small>See you on 16 Jan!</small></div>'; });
+    cdls.forEach(l => l.innerHTML = "Player registration");
+  } else {
+    const d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60), sec = s%60;
+    const html = [[d,d===1?"day":"days"],[h,"hrs"],[m,"mins"],[sec,"secs"]].map(([v,l]) => `<div><b>${String(v).padStart(2,"0")}</b><small>${l}</small></div>`).join("");
+    counters.forEach(c => c.innerHTML = html);
+    cdls.forEach(l => l.innerHTML = 'Registration closes in<i>Last date: 3 Jan 2027, 11:59 PM</i>');
+    const dl = document.getElementById("dl"), dt = document.getElementById("dl-t");
+    if (dl) {
+      const hot = s < 3*86400;
+      dl.classList.toggle("hot", hot);
+      dt.innerHTML = d >= 1 ? `Hurry! Only <b>${d} day${d>1?"s":""} left</b>. Registration closes on <b>3 Jan 2027, 11:59 PM</b>`
+                            : `Last few hours! Registration closes <b>tonight at 11:59 PM</b> (${h}h ${m}m left)`;
+    }
+  }
+  if (shut !== wasClosed) { wasClosed = shut; applyClosed(shut); }
 }
-tick(); setInterval(tick, 30000);
+function applyClosed(shut){
+  const c = document.getElementById("closed"); if (!c) return;
+  c.hidden = !shut;
+  document.querySelectorAll("#dl, #v-register .prog, #f").forEach(e => e.style.display = shut ? "none" : "");
+  document.querySelectorAll('.hero [data-go="register"]').forEach(b => b.textContent = shut ? "Registrations closed" : "Register as a player");
+}
+tick(); setInterval(tick, 1000);
 
 /* tabs / views */
 function go(name){
@@ -754,6 +795,7 @@ async function sendWithRetry(payload, onTry){
 }
 const STAGES = ["Sending your registration…", "Network is slow, still trying…", "Trying again, please wait…", "One last try…"];
 async function submit(){
+  if (isClosed()) { applyClosed(true); toast("Sorry, registrations closed on 3 Jan 2027."); return; }
   const btn = $("next"); err("form", "");
   btn.disabled = true; $("back").disabled = true;
   const payload = buildPayload();
