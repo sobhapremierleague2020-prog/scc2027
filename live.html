@@ -64,7 +64,10 @@ h2 small{font:600 12.5px Inter;color:var(--mute);margin-left:auto}
 .p{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px}
 .p.new{animation:pop 1.6s ease}
 @keyframes pop{0%{transform:scale(.96);background:#fff3d1;box-shadow:0 0 0 3px var(--gold)}100%{transform:none;background:#fff;box-shadow:none}}
-.av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 19px "Saira Condensed",Inter;flex:none}
+.av{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 21px "Saira Condensed",Inter;flex:none;position:relative;overflow:hidden;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ring,#e0e5f0)}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
+.av img.on{opacity:1}
+.p{padding:11px 12px}
 .p .who{flex:1;min-width:0}
 .p .who b{display:block;font-size:15.5px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .p .who span{font-size:12.5px;color:var(--mute)}
@@ -146,7 +149,9 @@ footer a{color:var(--navy);font-weight:700;text-decoration:none}
 
 <script>
 {
-const API = "https://script.google.com/macros/s/AKfycbzt5Reav1oobhFr_GXztuRxI-m8ei-BB-8hlQyGdHt0pRvb2Z1Swzdu9VmSUBtiTJdxRQ/exec?list=1";
+const BASE = "https://script.google.com/macros/s/AKfycbzt5Reav1oobhFr_GXztuRxI-m8ei-BB-8hlQyGdHt0pRvb2Z1Swzdu9VmSUBtiTJdxRQ/exec";
+const API = BASE + "?list=1";
+const PH = {}, asked = new Set();
 const CLOSE = new Date("2027-01-03T23:59:59+05:30").getTime();
 const BLOCKS = ["Ruby 3","Ruby 4","Ruby 5","Ruby 6","Ruby 7","Ruby 8","Ruby Platinum","Elite","Aspire","Garrison","Maintenance"];
 const COLORS = ["#e0233d","#2f6bd8","#11905a","#f39a1e","#7b3fe4","#0f8fa3","#c2185b","#16295a","#d35400","#4e7d1f","#6d4c41"];
@@ -192,11 +197,36 @@ function renderFeed(){
   $("feed").innerHTML = list.slice(0, limit).map(p => {
     const kid = p.c !== "Men";
     const tag = kid ? `<span class="tag k">Kids cricket</span>` : p.s ? `<span class="tag v">${p.s} season${p.s > 1 ? "s" : ""}${p.ti ? ` · ${p.ti}🏆` : ""}</span>` : `<span class="tag d">Debut ✨</span>`;
-    return `<div class="p${seen && !seen.has(p.r) ? " new" : ""}"><div class="av" style="background:${color(p.b)}">${esc(initials(p.n))}</div>
+    const ph = PH[p.r] ? `<img class="on" src="${PH[p.r]}" alt="">` : "";
+    return `<div class="p${seen && !seen.has(p.r) ? " new" : ""}"><div class="av" data-r="${esc(p.r)}" data-men="${kid ? "" : "1"}" style="background:${color(p.b)};--ring:${color(p.b)}">${esc(initials(p.n))}${ph}</div>
       <div class="who"><b>${esc(p.n)}</b><span>${esc(p.c)} · ${esc(p.b)}</span>${tag}</div>
       <div class="rn"><b>#${esc(String(p.r).replace(/^SCC27-/, ""))}</b><small>${ago(p.t)}</small></div></div>`;
   }).join("");
   $("more").hidden = list.length <= limit;
+  watchPhotos();
+}
+/* photos: fetched only for cards on screen, 12 at a time, kept in memory */
+let io = null, queue = new Set(), qT = 0;
+function watchPhotos(){
+  if (!("IntersectionObserver" in window)) { document.querySelectorAll('.av[data-men="1"]').forEach(a => want(a.dataset.r)); return; }
+  io = io || new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); want(e.target.dataset.r); } }), { rootMargin: "200px" });
+  document.querySelectorAll('.av[data-men="1"]').forEach(a => { if (!PH[a.dataset.r]) io.observe(a); });
+}
+function want(r){ if (PH[r] || asked.has(r)) return; queue.add(r); clearTimeout(qT); qT = setTimeout(fetchPhotos, 150); }
+async function fetchPhotos(){
+  const batch = [...queue].slice(0, 12); batch.forEach(r => { queue.delete(r); asked.add(r); });
+  if (!batch.length) return;
+  try {
+    const j = await (await fetch(BASE + "?thumbs=" + encodeURIComponent(batch.join(",")))).json();
+    Object.entries(j.photos || {}).forEach(([r, d]) => {
+      if (!d) return; PH[r] = d;
+      document.querySelectorAll(`.av[data-r="${CSS.escape(r)}"]`).forEach(a => {
+        if (a.querySelector("img")) return;
+        const im = new Image(); im.alt = ""; im.onload = () => im.classList.add("on"); im.src = d; a.appendChild(im);
+      });
+    });
+  } catch (e) { batch.forEach(r => asked.delete(r)); }
+  if (queue.size) fetchPhotos();
 }
 async function load(){
   try {
