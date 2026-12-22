@@ -403,13 +403,13 @@ h2{font-size:28px;color:var(--navy)}
 
           <div class="step" data-k="fee">
             <h2 class="q">Be part of something bigger 💙</h2>
-            <p class="sub">Every match we play builds our community.</p>
+            <p class="sub">Every ball bowled builds our community.</p>
             <div class="pledge">
               <div class="amt"><b>₹200</b><small>one-time contribution<br>(Men's category)</small></div>
-              <p>Your contribution goes straight back into sport in <b>our own society</b>: better pitches and practice gear, coaching for our kids, and more games for everyone in Sobha Nagasandra.</p>
+              <p>Your contribution keeps <b>the Carnival rolling</b>: the cricket gear we all share on the field, and the cricket that brings Sobha Nagasandra together all year round.</p>
               <p class="small">Nothing to pay now. The organisers will collect it later.</p>
             </div>
-            <label class="agree"><input type="checkbox" id="feeok"><span><b>Count me in!</b> I'm happy to contribute ₹200 towards cricket and sports in our society.</span></label>
+            <label class="agree"><input type="checkbox" id="feeok"><span><b>Count me in!</b> I'm happy to contribute ₹200 towards the Carnival and cricket in our society.</span></label>
             <div class="err" id="e-feeok"></div>
           </div>
 
@@ -803,7 +803,7 @@ function validate(n){
       : !/^\d{3,10}$/.test(id) ? "We couldn't read the ID. Please type your CricHeroes ID or paste your profile link." : "");
     if (!ok && S.qr) { $("manual").classList.remove("hide"); $("qrguide").open = false; }
   }
-  if (k === "fee") ok = err("feeok", $("feeok").checked ? "" : "Please tick to join in. It's what keeps sport growing in our society.");
+  if (k === "fee") ok = err("feeok", $("feeok").checked ? "" : "Please tick to join in. It's what keeps our cricket going.");
   if (k === "jersey") {
     const j = radio("jersey");
     ok = err("jersey", j ? "" : "Please choose one option.") && ok;
