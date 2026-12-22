@@ -295,6 +295,31 @@ h2{font-size:28px;color:var(--navy)}
 @media (max-height:720px){.hero .orgpill{margin-bottom:8px}.hero .orgpill img{width:36px;height:36px}.hero p{margin-bottom:8px}}
 </style>
 <style>
+.pledge{background:linear-gradient(150deg,#fff,#f3f7ff);border:1.5px solid #cfe0ff;border-radius:16px;padding:12px 14px}
+.pledge .amt{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.pledge .amt b{font:800 38px "Saira Condensed",Inter;color:var(--red);line-height:1}
+.pledge .amt small{color:var(--mute);font-size:12.5px;line-height:1.3}
+.pledge p{margin:0;font-size:14px;color:var(--ink)}
+.pledge p.small{margin-top:8px;font-size:12.5px;color:var(--ok);font-weight:600}
+.jopts{display:grid;gap:8px;grid-template-columns:1fr 1fr}
+.jopts .jopt{align-items:flex-start;gap:8px;padding:9px 10px}.jopts .jopt input{margin-top:2px}.jopts .jopt b{font-size:14px;line-height:1.25}
+.jopt{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer}
+.jopt input{width:20px;height:20px;accent-color:var(--red);flex:none}
+.jopt b{display:block;color:var(--navy);font-size:15px}.jopt small{color:var(--mute);font-size:12.5px}
+.jopt:has(input:checked){border-color:var(--red);background:#fff5f6}
+.sizes{margin-top:8px}
+.step[data-k="jersey"] .lbl{margin-bottom:5px}
+.szrow{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.sz input{position:absolute;opacity:0;pointer-events:none}
+.sz span{display:grid;place-items:center;height:40px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-weight:700;font-size:13px;color:var(--navy);cursor:pointer}
+.sz input:checked+span{background:var(--navy);color:#fff;border-color:var(--navy)}
+.sz input:focus-visible+span{outline:3px solid var(--gold)}
+.step[data-k="jersey"] .agree,.step[data-k="fee"] .agree{margin-top:10px}
+.dues{margin-top:10px;background:#eef4ff;border:1px solid #cfe0ff;border-radius:12px;padding:9px 12px;font-size:13.5px;color:var(--navy)}
+.dues b{color:var(--red)}
+@media (max-height:720px){.step[data-k="jersey"] .sub,.step[data-k="fee"] .sub{font-size:13.5px}.pledge p{font-size:13.5px}.jopt{padding:8px 10px}.sz span{height:36px}}
+</style>
+<style>
 .busy{display:inline-block;width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 </style>
@@ -376,10 +401,37 @@ h2{font-size:28px;color:var(--navy)}
             <input type="file" id="file-qr" accept="image/*" class="hide">
           </div>
 
+          <div class="step" data-k="fee">
+            <h2 class="q">Be part of something bigger 💙</h2>
+            <p class="sub">Every match we play builds our community.</p>
+            <div class="pledge">
+              <div class="amt"><b>₹200</b><small>one-time contribution<br>(Men's category)</small></div>
+              <p>Your contribution goes straight back into sport in <b>our own society</b>: better pitches and practice gear, coaching for our kids, and more games for everyone in Sobha Nagasandra.</p>
+              <p class="small">Nothing to pay now. The organisers will collect it later.</p>
+            </div>
+            <label class="agree"><input type="checkbox" id="feeok"><span><b>Count me in!</b> I'm happy to contribute ₹200 towards cricket and sports in our society.</span></label>
+            <div class="err" id="e-feeok"></div>
+          </div>
+
+          <div class="step" data-k="jersey">
+            <h2 class="q">Play in your colours 👕</h2>
+            <p class="sub">Team jersey + proper cricket attire are <b>mandatory</b>. We play in the <b>Season 7</b> team jerseys.</p>
+            <div class="lbl">Your Season 7 jersey <span class="req">*</span></div>
+            <div class="jopts">
+              <label class="jopt"><input type="radio" name="jersey" value="Have Season 7 jersey"><span><b>I have my Season 7 jersey</b><small>Nothing more to pay</small></span></label>
+              <label class="jopt"><input type="radio" name="jersey" value="Needs new jersey"><span><b>I need a new jersey</b><small>₹400, collected later</small></span></label>
+            </div>
+            <div class="err" id="e-jersey"></div>
+            <div class="sizes hide" id="sizes"><div class="lbl">New jersey size <span class="req">*</span></div><div class="szrow"><label class="sz"><input type="radio" name="jsize" value="XS"><span>XS</span></label><label class="sz"><input type="radio" name="jsize" value="S"><span>S</span></label><label class="sz"><input type="radio" name="jsize" value="M"><span>M</span></label><label class="sz"><input type="radio" name="jsize" value="L"><span>L</span></label><label class="sz"><input type="radio" name="jsize" value="XL"><span>XL</span></label><label class="sz"><input type="radio" name="jsize" value="XXL"><span>XXL</span></label><label class="sz"><input type="radio" name="jsize" value="3XL"><span>3XL</span></label></div><div class="err" id="e-jsize"></div></div>
+            <label class="agree"><input type="checkbox" id="kitok"><span>I'll turn up in my <b>team jersey and proper cricket attire</b> for every match.</span></label>
+            <div class="err" id="e-kitok"></div>
+          </div>
+
           <div class="step" data-k="review">
             <h2 class="q">All set?</h2>
             <p class="sub">Check the details and tick to confirm.</p>
             <div class="review"><img id="rv-img" alt=""><div><b id="rv-name"></b><small id="rv-1"></small><small id="rv-2"></small></div></div>
+            <div class="dues hide" id="dues"></div>
             <label class="agree"><input type="checkbox" id="agree"><span>I'm a resident of Sobha Nagasandra and I'll be available for the warm-ups (9 & 10 Jan) and the tournament (16–24 Jan 2027).</span></label>
             <div class="err" id="e-agree"></div>
             <div class="err" id="e-form" style="text-align:center;margin-top:8px"></div>
@@ -580,14 +632,15 @@ wide.addEventListener("change", () => { if (wide.matches && $("v-home").classLis
 
 /* ---------- form state ---------- */
 const S = { step: 1, cat: "", block: "", photo: "", qr: "", chId: "", chUrl: "" };
-const TOTAL = 6;
+let TOTAL = 6;
 const isMen = () => S.cat === "Men";
-const SEQ_MEN = ["cat","player","home","photo","ch","review"], SEQ_KID = ["cat","player","contact","home","photo","review"];
+const SEQ_MEN = ["cat","player","home","photo","ch","fee","jersey","review"], SEQ_KID = ["cat","player","contact","home","photo","review"];
 const seq = () => (S.cat && !isMen()) ? SEQ_KID : SEQ_MEN;
 const key = n => seq()[n - 1];
 const stepEl = n => document.querySelector(`.step[data-k="${key(n)}"]`);
 
 function showStep(n){
+  TOTAL = seq().length;
   n = Math.min(Math.max(1, n), TOTAL);
   S.step = n;
   const k = key(n);
@@ -606,6 +659,16 @@ function showStep(n){
   if ((k === "photo" || k === "ch") && isMen()) loadJsQR();   // fetch the QR reader early, quietly
   saveDraft();
 }
+function radio(name){ const r = document.querySelector(`input[name="${name}"]:checked`); return r ? r.value : ""; }
+function setRadio(name, v){ document.querySelectorAll(`input[name="${name}"]`).forEach(r => r.checked = r.value === v); }
+function syncJersey(){ $("sizes").classList.toggle("hide", radio("jersey") !== "Needs new jersey"); }
+document.addEventListener("change", e => {
+  if (e.target.name === "jersey") { syncJersey(); err("jersey", ""); if (e.target.value !== "Needs new jersey") err("jsize", ""); }
+  if (e.target.name === "jsize") err("jsize", "");
+  if (e.target.id === "feeok" && e.target.checked) err("feeok", "");
+  if (e.target.id === "kitok" && e.target.checked) err("kitok", "");
+  if (e.target.id === "agree" && e.target.checked) err("agree", "");
+});
 function syncCat(){
   document.querySelectorAll(".cat").forEach(c => c.setAttribute("aria-pressed", c.dataset.cat === S.cat));
   document.querySelectorAll(".kid").forEach(e => e.classList.toggle("hide", isMen()));
@@ -740,6 +803,13 @@ function validate(n){
       : !/^\d{3,10}$/.test(id) ? "We couldn't read the ID. Please type your CricHeroes ID or paste your profile link." : "");
     if (!ok && S.qr) { $("manual").classList.remove("hide"); $("qrguide").open = false; }
   }
+  if (k === "fee") ok = err("feeok", $("feeok").checked ? "" : "Please tick to join in. It's what keeps sport growing in our society.");
+  if (k === "jersey") {
+    const j = radio("jersey");
+    ok = err("jersey", j ? "" : "Please choose one option.") && ok;
+    if (j === "Needs new jersey") ok = err("jsize", radio("jsize") ? "" : "Please pick your jersey size.") && ok;
+    ok = err("kitok", $("kitok").checked ? "" : "Please tick to confirm.") && ok;
+  }
   if (k === "review") ok = err("agree", $("agree").checked ? "" : "Please tick to confirm.");
   if (!ok) { const e = stepEl(n).querySelector(".err:not(:empty)"); if (e) e.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
   return ok;
@@ -866,6 +936,11 @@ function fillReview(){
   $("rv-name").textContent = $("name").value.trim();
   $("rv-1").textContent = `${S.cat} · ${S.block}, Flat ${$("flat").value.trim().toUpperCase()}`;
   const id = S.chId || $("chmanual").value.trim();
+  if (isMen()) {
+    const nj = radio("jersey") === "Needs new jersey", tot = 200 + (nj ? 400 : 0);
+    $("dues").innerHTML = `To be collected later: <b>₹${tot}</b> (₹200 contribution${nj ? ` + ₹400 new jersey, size ${radio("jsize")}` : ", own Season 7 jersey"})`;
+  }
+  $("dues").classList.toggle("hide", !isMen());
   $("rv-2").textContent = isMen() ? `+91 ${$("phone").value} · CricHeroes ${id}` : `Parent: ${$("parent").value.trim()} · +91 ${$("phone").value}`;
 }
 function buildPayload(){
@@ -877,6 +952,8 @@ function buildPayload(){
     cricheroesId: id, cricheroesLink: isMen() ? (S.chUrl || "https://cricheroes.com/player-profile/" + id) : "",
     idSource: isMen() ? (S.chId ? "QR" : "Manual") : "",
     photo: S.photo, qr: isMen() ? S.qr : "", agreed: true,
+    feeConsent: isMen() ? $("feeok").checked : false, kitConsent: isMen() ? $("kitok").checked : false,
+    jersey: isMen() ? radio("jersey") : "", jerseySize: isMen() && radio("jersey") === "Needs new jersey" ? radio("jsize") : "",
     moment: $("moment").value.trim().slice(0, 70)
   };
 }
@@ -921,6 +998,7 @@ async function submit(){
 function showSuccess(payload, out){
   $("pending").classList.add("hide");
   $("tk-name").textContent = `${payload.name} · ${payload.category} · ${payload.block} · Reg no. ${out.regNo}`;
+  if (payload.category === "Men") $("tk-name").innerHTML += `<br><span style="color:var(--navy);font-weight:600">Thank you for contributing! ₹${200 + (payload.jersey === "Needs new jersey" ? 400 : 0)} will be collected later.</span>`;
   const msg = `I've registered for Sobha Cricket Carnival 2027! 🏏 Reg no. ${out.regNo}. Register here: ${location.href.split("#")[0].split("?")[0]}`;
   $("wa").href = "https://wa.me/?text=" + encodeURIComponent(msg);
   $("f").classList.add("hide"); document.querySelector(".prog").classList.add("hide");
@@ -953,7 +1031,7 @@ addEventListener("online", () => { $("net").classList.remove("on"); flushPending
 addEventListener("offline", () => $("net").classList.add("on"));
 if (!navigator.onLine) $("net").classList.add("on");
 $("again").addEventListener("click", () => {
-  $("f").reset();
+  $("f").reset(); syncJersey();
   Object.assign(S, { cat: "", block: "", photo: "", qr: "", chId: "", chUrl: "", journey: null }); lastLook = "";
   store.del(DRAFT_KEY); document.querySelectorAll(".f input").forEach(i => i.classList.remove("good", "bad"));
   $("welcome").classList.add("hide");
@@ -1023,14 +1101,14 @@ function saveDraft(){
   clearTimeout(saveT);
   saveT = setTimeout(() => {
     if (!S.cat) return;
-    const d = { step: S.step, cat: S.cat, block: S.block, chId: S.chId, chUrl: S.chUrl, agree: $("agree").checked };
+    const d = { step: S.step, cat: S.cat, block: S.block, chId: S.chId, chUrl: S.chUrl, agree: $("agree").checked, feeok: $("feeok").checked, kitok: $("kitok").checked, jersey: radio("jersey"), jsize: radio("jsize") };
     FIELDS.forEach(f => d[f] = $(f).value);
     d.photo = S.photo; d.qr = S.qr;
     if (!store.set(DRAFT_KEY, d)) { d.photo = d.qr = ""; store.set(DRAFT_KEY, d); }
   }, 400);
 }
 $("f").addEventListener("input", saveDraft); $("f").addEventListener("click", saveDraft);
-function saveNow(){ saveDraft(); clearTimeout(saveT); if (S.cat) { const d = { step: S.step, cat: S.cat, block: S.block, chId: S.chId, chUrl: S.chUrl, agree: $("agree").checked, photo: S.photo, qr: S.qr }; FIELDS.forEach(f => d[f] = $(f).value); if (!store.set(DRAFT_KEY, d)) { d.photo = d.qr = ""; store.set(DRAFT_KEY, d); } } }
+function saveNow(){ saveDraft(); clearTimeout(saveT); if (S.cat) { const d = { step: S.step, cat: S.cat, block: S.block, chId: S.chId, chUrl: S.chUrl, agree: $("agree").checked, feeok: $("feeok").checked, kitok: $("kitok").checked, jersey: radio("jersey"), jsize: radio("jsize"), photo: S.photo, qr: S.qr }; FIELDS.forEach(f => d[f] = $(f).value); if (!store.set(DRAFT_KEY, d)) { d.photo = d.qr = ""; store.set(DRAFT_KEY, d); } } }
 document.addEventListener("visibilitychange", () => { if (document.hidden) saveNow(); });
 addEventListener("pagehide", saveNow);
 function setPick(which, src, title, sub){
@@ -1042,7 +1120,8 @@ function restoreDraft(){
   if (!d || !d.cat) return false;
   S.cat = d.cat; S.block = d.block || ""; S.chId = d.chId || ""; S.chUrl = d.chUrl || "";
   FIELDS.forEach(f => { if (d[f] != null) $(f).value = d[f]; });
-  $("agree").checked = !!d.agree;
+  $("agree").checked = !!d.agree; $("feeok").checked = !!d.feeok; $("kitok").checked = !!d.kitok;
+  setRadio("jersey", d.jersey || ""); setRadio("jsize", d.jsize || ""); syncJersey();
   document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x.dataset.block === S.block));
   if (d.photo) { S.photo = d.photo; setPick("photo", d.photo, "Looking great!", "Tap to change the photo"); }
   if (d.qr) { S.qr = d.qr; setPick("qr", d.qr, S.chId ? "QR read successfully" : "QR added", "Tap to change the image"); }
@@ -1050,7 +1129,7 @@ function restoreDraft(){
   if ($("chmanual").value) $("manual").classList.remove("hide");
   if (S.chId) { $("chid").textContent = S.chId; $("chlink").href = S.chUrl || "https://cricheroes.com/player-profile/" + S.chId; $("idok").classList.remove("hide"); }
   else if (d.qr) $("manual").classList.remove("hide");
-  syncCat(); go("register"); showStep(Math.min(Math.max(1, d.step || 2), TOTAL));
+  syncCat(); go("register"); showStep(Math.max(1, d.step || 2));
   const id = S.chId || $("chmanual").value; if (/^\d{4,10}$/.test(id)) lookup(id);
   toast("Welcome back! We kept your unfinished form.");
   return true;

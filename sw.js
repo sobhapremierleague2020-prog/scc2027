@@ -2,7 +2,7 @@
    Page: network first (so updates show), falls back to the saved copy after 4 s or when offline.
    Images, scripts, fonts, QR reader: served from the saved copy, refreshed in the background.
    Registrations (script.google.com) are never cached. */
-const CACHE = "scc27-v6";
+const CACHE = "scc27-v7";
 const CORE = ["./", "index.html", "poster.js", "logo.webp", "ruby-mavericks.webp", "ruby-2.webp",
   "ruby-platinum.webp", "garrison.webp", "aspire-titans.webp", "elite.webp", "snaowa.webp"];
 
