@@ -320,6 +320,23 @@ h2{font-size:28px;color:var(--navy)}
 @media (max-height:720px){.step[data-k="jersey"] .sub,.step[data-k="fee"] .sub{font-size:13.5px}.pledge p{font-size:13.5px}.jopt{padding:8px 10px}.sz span{height:36px}}
 </style>
 <style>
+.days{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.days.two{grid-template-columns:1fr 1fr}
+.day{display:block;cursor:pointer}
+.day input{position:absolute;opacity:0;pointer-events:none}
+.day span{display:block;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:6px 8px;line-height:1.2;text-align:center}
+.day b{display:block;font-size:13px;color:var(--navy)}
+.day small{display:block;font-size:11.5px;color:var(--mute)}
+.day input:checked+span{background:var(--navy);border-color:var(--navy)}
+.day input:checked+span b,.day input:checked+span small{color:#fff}
+.day input:focus-visible+span{outline:3px solid var(--gold)}
+.day.all{margin-bottom:6px}
+.day.all span{padding:8px 10px;border-style:dashed;border-color:var(--red)}
+.day.all input:checked+span{background:var(--red);border-color:var(--red);border-style:solid}
+.lbl .opt{font-weight:500;color:var(--mute)}
+@media (max-height:720px){.day span{padding:5px 6px}.step[data-k="avail"] .sub{font-size:13.5px}}
+</style>
+<style>
 .busy{display:inline-block;width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 </style>
@@ -427,12 +444,23 @@ h2{font-size:28px;color:var(--navy)}
             <div class="err" id="e-kitok"></div>
           </div>
 
+          <div class="step" data-k="avail">
+            <h2 class="q">When can you play? 🗓️</h2>
+            <p class="sub">Pick the match days you're available. Times are from the fixtures.</p>
+            <div class="lbl">Tournament days <span class="req">*</span></div>
+            <label class="day all"><input type="checkbox" id="allDays"><span><b>All days · 16 to 24 Jan</b><small>I'm in for the whole Carnival!</small></span></label>
+            <div class="days" id="days"><label class="day"><input type="checkbox" name="day" value="16 Jan"><span><b>Sat 16 Jan</b><small>7:00 PM</small></span></label><label class="day"><input type="checkbox" name="day" value="17 Jan"><span><b>Sun 17 Jan</b><small>7 AM – 8 PM</small></span></label><label class="day"><input type="checkbox" name="day" value="18 Jan"><span><b>Mon 18 Jan</b><small>8:00 PM</small></span></label><label class="day"><input type="checkbox" name="day" value="19 Jan"><span><b>Tue 19 Jan</b><small>8:00 PM</small></span></label><label class="day"><input type="checkbox" name="day" value="20 Jan"><span><b>Wed 20 Jan</b><small>8:00 PM</small></span></label><label class="day"><input type="checkbox" name="day" value="21 Jan"><span><b>Thu 21 Jan</b><small>8:00 PM</small></span></label><label class="day"><input type="checkbox" name="day" value="22 Jan"><span><b>Fri 22 Jan</b><small>8:00 PM</small></span></label><label class="day"><input type="checkbox" name="day" value="23 Jan"><span><b>Sat 23 Jan</b><small>7 AM, 6 & 8 PM</small></span></label><label class="day"><input type="checkbox" name="day" value="24 Jan"><span><b>Sun 24 Jan</b><small>Playoffs & Final</small></span></label></div>
+            <div class="err" id="e-days"></div>
+            <div class="lbl" style="margin-top:10px">Warm-up matches <span class="opt">(optional)</span></div>
+            <div class="days two"><label class="day"><input type="checkbox" name="wu" value="9 Jan"><span><b>Sat 9 Jan</b><small>Warm-up</small></span></label><label class="day"><input type="checkbox" name="wu" value="10 Jan"><span><b>Sun 10 Jan</b><small>Warm-up</small></span></label></div>
+          </div>
+
           <div class="step" data-k="review">
             <h2 class="q">All set?</h2>
             <p class="sub">Check the details and tick to confirm.</p>
             <div class="review"><img id="rv-img" alt=""><div><b id="rv-name"></b><small id="rv-1"></small><small id="rv-2"></small></div></div>
             <div class="dues hide" id="dues"></div>
-            <label class="agree"><input type="checkbox" id="agree"><span>I'm a resident of Sobha Nagasandra and I'll be available for the warm-ups (9 & 10 Jan) and the tournament (16–24 Jan 2027).</span></label>
+            <label class="agree"><input type="checkbox" id="agree"><span id="agree-t">I'm a resident of Sobha Nagasandra and I'll be available on the days I've selected.</span></label>
             <div class="err" id="e-agree"></div>
             <div class="err" id="e-form" style="text-align:center;margin-top:8px"></div>
           </div>
@@ -634,7 +662,7 @@ wide.addEventListener("change", () => { if (wide.matches && $("v-home").classLis
 const S = { step: 1, cat: "", block: "", photo: "", qr: "", chId: "", chUrl: "" };
 let TOTAL = 6;
 const isMen = () => S.cat === "Men";
-const SEQ_MEN = ["cat","player","home","photo","ch","fee","jersey","review"], SEQ_KID = ["cat","player","contact","home","photo","review"];
+const SEQ_MEN = ["cat","player","home","photo","ch","fee","jersey","avail","review"], SEQ_KID = ["cat","player","contact","home","photo","review"];
 const seq = () => (S.cat && !isMen()) ? SEQ_KID : SEQ_MEN;
 const key = n => seq()[n - 1];
 const stepEl = n => document.querySelector(`.step[data-k="${key(n)}"]`);
@@ -661,8 +689,14 @@ function showStep(n){
 }
 function radio(name){ const r = document.querySelector(`input[name="${name}"]:checked`); return r ? r.value : ""; }
 function setRadio(name, v){ document.querySelectorAll(`input[name="${name}"]`).forEach(r => r.checked = r.value === v); }
+function checked(name){ return [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(i => i.value); }
+function setChecked(name, vals){ document.querySelectorAll(`input[name="${name}"]`).forEach(i => i.checked = (vals || []).includes(i.value)); }
+function syncAll(){ const all = document.querySelectorAll('input[name="day"]'); $("allDays").checked = checked("day").length === all.length; }
+function daysText(){ const d = checked("day"); return d.length === 9 ? "All days (16–24 Jan)" : d.join(", "); }
 function syncJersey(){ $("sizes").classList.toggle("hide", radio("jersey") !== "Needs new jersey"); }
 document.addEventListener("change", e => {
+  if (e.target.id === "allDays") { document.querySelectorAll('input[name="day"]').forEach(i => i.checked = e.target.checked); err("days", ""); saveDraft(); }
+  if (e.target.name === "day") { syncAll(); if (checked("day").length) err("days", ""); }
   if (e.target.name === "jersey") { syncJersey(); err("jersey", ""); if (e.target.value !== "Needs new jersey") err("jsize", ""); }
   if (e.target.name === "jsize") err("jsize", "");
   if (e.target.id === "feeok" && e.target.checked) err("feeok", "");
@@ -810,6 +844,7 @@ function validate(n){
     if (j === "Needs new jersey") ok = err("jsize", radio("jsize") ? "" : "Please pick your jersey size.") && ok;
     ok = err("kitok", $("kitok").checked ? "" : "Please tick to confirm.") && ok;
   }
+  if (k === "avail") ok = err("days", checked("day").length ? "" : "Please pick at least one day, or tap All days.");
   if (k === "review") ok = err("agree", $("agree").checked ? "" : "Please tick to confirm.");
   if (!ok) { const e = stepEl(n).querySelector(".err:not(:empty)"); if (e) e.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
   return ok;
@@ -941,6 +976,9 @@ function fillReview(){
     $("dues").innerHTML = `To be collected later: <b>₹${tot}</b> (₹200 contribution${nj ? ` + ₹400 new jersey, size ${radio("jsize")}` : ", own Season 7 jersey"})`;
   }
   $("dues").classList.toggle("hide", !isMen());
+  $("agree-t").textContent = isMen()
+    ? `I'm a resident of Sobha Nagasandra and I'll be available on the days I've selected (${daysText()}${checked("wu").length ? "; warm-ups " + checked("wu").join(" & ") : ""}).`
+    : "I'm a resident of Sobha Nagasandra and the player will be available for kids cricket on Sun 24 Jan, from 3:00 PM.";
   $("rv-2").textContent = isMen() ? `+91 ${$("phone").value} · CricHeroes ${id}` : `Parent: ${$("parent").value.trim()} · +91 ${$("phone").value}`;
 }
 function buildPayload(){
@@ -953,6 +991,7 @@ function buildPayload(){
     idSource: isMen() ? (S.chId ? "QR" : "Manual") : "",
     photo: S.photo, qr: isMen() ? S.qr : "", agreed: true,
     feeConsent: isMen() ? $("feeok").checked : false, kitConsent: isMen() ? $("kitok").checked : false,
+    days: isMen() ? checked("day") : ["24 Jan"], warmups: isMen() ? checked("wu") : [],
     jersey: isMen() ? radio("jersey") : "", jerseySize: isMen() && radio("jersey") === "Needs new jersey" ? radio("jsize") : "",
     moment: $("moment").value.trim().slice(0, 70)
   };
@@ -1101,14 +1140,14 @@ function saveDraft(){
   clearTimeout(saveT);
   saveT = setTimeout(() => {
     if (!S.cat) return;
-    const d = { step: S.step, cat: S.cat, block: S.block, chId: S.chId, chUrl: S.chUrl, agree: $("agree").checked, feeok: $("feeok").checked, kitok: $("kitok").checked, jersey: radio("jersey"), jsize: radio("jsize") };
+    const d = { step: S.step, cat: S.cat, block: S.block, chId: S.chId, chUrl: S.chUrl, agree: $("agree").checked, feeok: $("feeok").checked, kitok: $("kitok").checked, jersey: radio("jersey"), jsize: radio("jsize"), days: checked("day"), wu: checked("wu") };
     FIELDS.forEach(f => d[f] = $(f).value);
     d.photo = S.photo; d.qr = S.qr;
     if (!store.set(DRAFT_KEY, d)) { d.photo = d.qr = ""; store.set(DRAFT_KEY, d); }
   }, 400);
 }
 $("f").addEventListener("input", saveDraft); $("f").addEventListener("click", saveDraft);
-function saveNow(){ saveDraft(); clearTimeout(saveT); if (S.cat) { const d = { step: S.step, cat: S.cat, block: S.block, chId: S.chId, chUrl: S.chUrl, agree: $("agree").checked, feeok: $("feeok").checked, kitok: $("kitok").checked, jersey: radio("jersey"), jsize: radio("jsize"), photo: S.photo, qr: S.qr }; FIELDS.forEach(f => d[f] = $(f).value); if (!store.set(DRAFT_KEY, d)) { d.photo = d.qr = ""; store.set(DRAFT_KEY, d); } } }
+function saveNow(){ saveDraft(); clearTimeout(saveT); if (S.cat) { const d = { step: S.step, cat: S.cat, block: S.block, chId: S.chId, chUrl: S.chUrl, agree: $("agree").checked, feeok: $("feeok").checked, kitok: $("kitok").checked, jersey: radio("jersey"), jsize: radio("jsize"), days: checked("day"), wu: checked("wu"), photo: S.photo, qr: S.qr }; FIELDS.forEach(f => d[f] = $(f).value); if (!store.set(DRAFT_KEY, d)) { d.photo = d.qr = ""; store.set(DRAFT_KEY, d); } } }
 document.addEventListener("visibilitychange", () => { if (document.hidden) saveNow(); });
 addEventListener("pagehide", saveNow);
 function setPick(which, src, title, sub){
@@ -1122,6 +1161,7 @@ function restoreDraft(){
   FIELDS.forEach(f => { if (d[f] != null) $(f).value = d[f]; });
   $("agree").checked = !!d.agree; $("feeok").checked = !!d.feeok; $("kitok").checked = !!d.kitok;
   setRadio("jersey", d.jersey || ""); setRadio("jsize", d.jsize || ""); syncJersey();
+  setChecked("day", d.days); setChecked("wu", d.wu); syncAll();
   document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x.dataset.block === S.block));
   if (d.photo) { S.photo = d.photo; setPick("photo", d.photo, "Looking great!", "Tap to change the photo"); }
   if (d.qr) { S.qr = d.qr; setPick("qr", d.qr, S.chId ? "QR read successfully" : "QR added", "Tap to change the image"); }
