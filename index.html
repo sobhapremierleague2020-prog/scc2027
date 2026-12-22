@@ -216,7 +216,7 @@ h2{font-size:28px;color:var(--navy)}
             <h2 class="q">About the player</h2>
             <p class="sub" id="s2sub">Just the basics.</p>
             <div class="f"><label for="name">Player's full name</label><input id="name" autocomplete="name" maxlength="60" placeholder="e.g. Rahul Nair"><div class="err" id="e-name"></div></div>
-            <div class="f kid"><label for="dob">Date of birth</label><input id="dob" type="date" min="2009-01-01" max="2022-12-31"><div class="err" id="e-dob"></div></div>
+            <div class="f kid"><label for="dob">Date of birth</label><input id="dob" type="date"><div class="hint" id="dob-hint"></div><div class="err" id="e-dob"></div></div>
             <div class="f kid"><label for="parent">Parent / guardian name</label><input id="parent" maxlength="60" autocomplete="off"><div class="err" id="e-parent"></div></div>
             <div class="f"><label for="phone" id="phone-l">Mobile number</label><input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="10-digit mobile"><div class="err" id="e-phone"></div></div>
           </div>
@@ -226,7 +226,7 @@ h2{font-size:28px;color:var(--navy)}
             <p class="sub">Choose your block and enter the flat number.</p>
             <div class="chips" id="blocks"></div>
             <div class="err" id="e-block"></div>
-            <div class="f" style="margin-top:14px"><label for="flat">Flat no.</label><input id="flat" maxlength="12" placeholder="e.g. 504" autocapitalize="characters"><div class="err" id="e-flat"></div></div>
+            <div class="f" style="margin-top:14px"><label for="flat">Flat no.</label><input id="flat" inputmode="numeric" maxlength="6" placeholder="e.g. 504"><div class="err" id="e-flat"></div></div>
           </div>
 
           <div class="step" data-step="4">
@@ -243,8 +243,10 @@ h2{font-size:28px;color:var(--navy)}
                   <span><b id="pt-qr">Add CricHeroes QR</b><small id="ps-qr">CricHeroes app › Profile › Share/QR › screenshot</small></span>
                 </button>
                 <div class="idok hide" id="idok">CricHeroes ID <b id="chid"></b> · <a id="chlink" target="_blank" rel="noopener">View profile</a></div>
-                <div class="f hide" id="manual" style="margin-top:10px"><label for="chmanual">Couldn't read the QR. Type your CricHeroes ID</label><input id="chmanual" inputmode="numeric" maxlength="12" placeholder="Numbers from your profile link"></div>
+                <div class="f hide" id="manual" style="margin-top:10px"><label for="chmanual">Couldn't read the QR. Type your CricHeroes ID</label><input id="chmanual" inputmode="numeric" maxlength="10" placeholder="Numbers from your profile link"></div>
+                <div class="welcome hide" id="welcome"></div>
               </div>
+              <div class="f" style="margin:0"><label for="moment" id="moment-l">Your proudest cricket moment <span style="font-weight:500;color:var(--mute)">(optional, goes on your poster)</span></label><input id="moment" maxlength="70" placeholder="e.g. Hit 3 sixes in the last over to win the final"></div>
             </div>
             <input type="file" id="file-photo" accept="image/*" class="hide">
             <input type="file" id="file-qr" accept="image/*" class="hide">
@@ -267,16 +269,16 @@ h2{font-size:28px;color:var(--navy)}
         </form>
 
         <div class="done hide" id="done">
-          <div class="ticket">
-            <img id="tk-img" alt="">
-            <h2>You're in!</h2>
-            <p id="tk-name"></p>
-            <div class="regno" id="tk-no"></div>
-            <p class="small">Welcome to the Carnival. The organisers will reach out soon.</p>
+          <h2 class="q" style="text-align:center">You're in! 🎉</h2>
+          <p class="sub" style="text-align:center" id="tk-name"></p>
+          <div class="poster"><img id="poster" alt="Your registration poster"><div class="pmake" id="pmake"><span class="busy dark"></span> Making your poster…</div></div>
+          <div class="cta-row two">
+            <button class="btn red" id="share">Share poster</button>
+            <button class="btn ghost" id="dl">Download</button>
           </div>
           <div class="cta-row">
-            <a class="btn red" id="wa" target="_blank" rel="noopener">Share on WhatsApp</a>
-            <button class="btn ghost" id="again">Register another player</button>
+            <a class="btn ghost" id="wa" target="_blank" rel="noopener">Send the link on WhatsApp</a>
+            <button class="btn ghost" id="again" style="border:0;background:none;color:var(--mute);min-height:40px">Register another player</button>
           </div>
         </div>
       </section>
@@ -291,6 +293,13 @@ h2{font-size:28px;color:var(--navy)}
 .regno{display:inline-block;margin:10px 0 6px;background:var(--gold);color:var(--navy);font:800 26px "Saira Condensed",Inter;padding:4px 16px;border-radius:10px;letter-spacing:.5px}
 .done .cta-row{margin-top:14px}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+.poster{position:relative;border-radius:18px;overflow:hidden;background:var(--navy);aspect-ratio:4/5;box-shadow:0 16px 40px rgba(12,26,61,.3);max-height:58vh;margin:0 auto}
+.poster img{width:100%;height:100%;object-fit:contain;display:block}
+.pmake{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:600;gap:8px;grid-auto-flow:column;align-content:center;justify-content:center}
+.busy.dark{border-color:rgba(255,255,255,.3);border-top-color:#fff}
+.cta-row.two{grid-template-columns:1fr 1fr}
+.welcome{margin-top:8px;border-radius:12px;padding:10px 12px;font-size:14px;background:linear-gradient(90deg,#fff3d1,#ffe7ec);color:var(--navy);border:1px solid #ffd98a}
+.welcome b{color:var(--red)}
 </style>
 
 <style>
@@ -344,6 +353,7 @@ h3{font-size:22px;color:var(--navy);margin:18px 0 0}
   </section>
 </div>
 <canvas id="fx"></canvas>
+<script src="poster.js" defer></script>
 
 <script>
 {
@@ -353,6 +363,8 @@ const BLOCKS = ["Ruby 3","Ruby 4","Ruby 5","Ruby 6","Ruby 7","Ruby 8","Ruby Plat
 const TEAMS = [["Ruby Mavericks","ruby-mavericks"],["Ruby 2","ruby-2"],["Ruby Platinum","ruby-platinum"],["Garrison","garrison"],["Aspire Titans","aspire-titans"],["Elite","elite"]];
 const CHAMPS = [[2020,"Elite"],[2021,"Aspire"],[2022,"Aspire"],[2023,"Ruby 2"],[2024,"Ruby 2"],[2025,"Aspire"],[2026,"Aspire"],[2027,"You?"]];
 const wide = matchMedia("(min-width:920px)");
+const BORN_AFTER = { "U13 Kids": "2014-01-01", "U16 Boys": "2011-01-01" };   // age as on 1 Jan 2027
+const fmt = d => new Date(d + "T00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
 /* real viewport height for mobile browsers */
 const setH = () => document.documentElement.style.setProperty("--h", innerHeight + "px");
@@ -405,6 +417,12 @@ function syncCat(){
   $("phone-l").textContent = isMen() ? "Mobile number" : "Parent's mobile number";
   $("s2sub").textContent = isMen() ? "Just the basics." : "A few details about your little champion.";
   $("s4sub").textContent = isMen() ? "Add your photo and your CricHeroes QR." : "A clear face photo of the player.";
+  if (!isMen() && S.cat) {
+    const d = BORN_AFTER[S.cat], min = new Date(new Date(d).getTime() + 864e5).toISOString().slice(0, 10);
+    $("dob").min = min; $("dob").max = "2022-01-01";
+    $("dob-hint").textContent = `${S.cat}: born on or after ${fmt(min)} (age as on 1 Jan 2027)`;
+  }
+  $("moment-l").firstChild.textContent = isMen() ? "Your proudest cricket moment " : "Their favourite cricket moment ";
 }
 $("cats").addEventListener("click", e => {
   const c = e.target.closest(".cat"); if (!c) return;
@@ -417,7 +435,27 @@ $("blocks").addEventListener("click", e => {
   document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === c));
 });
 $("phone").addEventListener("input", e => e.target.value = e.target.value.replace(/\D/g, "").slice(0, 10));
-$("chmanual").addEventListener("input", e => e.target.value = e.target.value.replace(/\D/g, ""));
+$("chmanual").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, ""); lookupSoon(e.target.value); });
+$("flat").addEventListener("input", e => e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6));
+$("name").addEventListener("input", e => { if (/[^A-Za-z .'-]/.test(e.target.value)) e.target.value = e.target.value.replace(/[^A-Za-z .'-]/g, ""); });
+$("parent").addEventListener("input", e => { if (/[^A-Za-z .'-]/.test(e.target.value)) e.target.value = e.target.value.replace(/[^A-Za-z .'-]/g, ""); });
+
+/* Carnival record preview (reads from the Drive copy via the backend) */
+let lookT = 0, lastLook = "";
+function lookupSoon(id){ clearTimeout(lookT); if (/^\d{4,10}$/.test(id)) lookT = setTimeout(() => lookup(id), 500); }
+async function lookup(id){
+  if (id === lastLook) return; lastLook = id; S.journey = null;
+  try {
+    const r = await (await fetch(SCRIPT_URL + "?id=" + id)).json();
+    if (id !== lastLook) return;
+    S.journey = r.journey || null;
+    const w = $("welcome"), j = S.journey;
+    if (j) {
+      w.innerHTML = `Welcome back, <b>${j.n.replace(/[<>&]/g, "")}</b>! We found your Carnival record: <b>${j.s.length}</b> season${j.s.length > 1 ? "s" : ""}, <b>${j.r}</b> runs${j.w ? `, <b>${j.w}</b> wickets` : ""}${j.ti.length ? ` and <b>${j.ti.length}</b> title${j.ti.length > 1 ? "s" : ""}` : ""}. It'll be on your poster!`;
+    } else w.textContent = "New to the Carnival? Brilliant! Your poster will celebrate your debut.";
+    w.classList.remove("hide");
+  } catch (e) {}
+}
 
 function err(id, msg){
   const el = $("e-" + id); if (el) el.textContent = msg || "";
@@ -428,22 +466,24 @@ function validate(n){
   let ok = true;
   if (n === 1) ok = err("cat", S.cat ? "" : "Tap a category to continue.");
   if (n === 2) {
-    ok = err("name", $("name").value.trim().length >= 3 ? "" : "Please enter the full name.") && ok;
+    const nm = $("name").value.trim().replace(/\s+/g, " ");
+    ok = err("name", !nm ? "Please enter the full name." : !/^[A-Za-z][A-Za-z .'-]{2,59}$/.test(nm) || nm.replace(/[^A-Za-z]/g, "").length < 3 ? "Use letters only (no numbers or symbols)." : "") && ok;
     if (!isMen()) {
-      ok = err("dob", $("dob").value ? "" : "Please add the date of birth.") && ok;
-      ok = err("parent", $("parent").value.trim().length >= 2 ? "" : "Please add the parent's name.") && ok;
+      const dob = $("dob").value, lim = BORN_AFTER[S.cat];
+      ok = err("dob", !dob ? "Please add the date of birth." : dob <= lim ? `Too old for ${S.cat}: must be born after ${fmt(lim)} (age as on 1 Jan 2027).` : dob > "2022-01-01" ? "Please check the date of birth." : "") && ok;
+      ok = err("parent", /^[A-Za-z][A-Za-z .'-]{1,59}$/.test($("parent").value.trim()) ? "" : "Please add the parent's name (letters only).") && ok;
     }
     ok = err("phone", /^[6-9]\d{9}$/.test($("phone").value) ? "" : "Enter a valid 10-digit mobile number.") && ok;
   }
   if (n === 3) {
     ok = err("block", S.block ? "" : "Tap your block.") && ok;
-    ok = err("flat", $("flat").value.trim() ? "" : "Please enter your flat number.") && ok;
+    ok = err("flat", /^\d{3,6}$/.test($("flat").value.trim()) ? "" : "Flat number should be 3 to 6 digits, e.g. 504.") && ok;
   }
   if (n === 4) {
     const id = S.chId || $("chmanual").value.trim();
     const m = !S.photo ? "Please add the player's photo."
       : isMen() && !S.qr ? "Please add your CricHeroes QR."
-      : isMen() && !/^\d{3,12}$/.test(id) ? "Please type your CricHeroes ID below the QR." : "";
+      : isMen() && !/^\d{3,10}$/.test(id) ? "Please type your CricHeroes ID below the QR." : "";
     ok = err("pics", m);
   }
   if (n === 5) ok = err("agree", $("agree").checked ? "" : "Please tick to confirm.");
@@ -491,6 +531,10 @@ function compressQR(img){
   while (d.length > 90000 && q > 0.4) { q -= 0.1; d = c.toDataURL("image/jpeg", q); }
   return d;
 }
+function isBlank(dataUrl){
+  // tiny JPEGs of a flat colour are a few KB; real photos are much larger
+  return dataUrl.length < 9000;
+}
 let qrLib = null;
 function loadJsQR(){
   return qrLib ||= new Promise((ok, bad) => {
@@ -519,14 +563,16 @@ $("file-photo").addEventListener("change", async e => {
   err("pics", ""); $("pt-photo").textContent = "Getting your photo ready…";
   try {
     const img = await loadImg(f);
+    if (Math.min(img.naturalWidth, img.naturalHeight) < 250) throw new Error("small");
     S.photo = compressPhoto(img);
+    if (isBlank(S.photo)) throw new Error("blank");
     $("ph-photo").innerHTML = `<img src="${S.photo}" alt="Player photo">`;
     $("pick-photo").classList.add("done");
     $("pt-photo").textContent = "Looking great!";
     $("ps-photo").textContent = "Tap to change the photo";
-  } catch {
-    $("pt-photo").textContent = "Add player photo";
-    err("pics", "That file couldn't be opened. Please choose a JPG or PNG photo.");
+  } catch (x) {
+    S.photo = ""; $("pt-photo").textContent = "Add player photo"; $("pick-photo").classList.remove("done");
+    err("pics", x && x.message === "small" ? "That photo is too small. Please use a clearer photo." : x && x.message === "blank" ? "That photo looks blank. Please choose a clear face photo." : "That file couldn't be opened. Please choose a JPG or PNG photo.");
   }
 });
 $("file-qr").addEventListener("click", loadJsQR, { once: true });
@@ -545,7 +591,7 @@ $("file-qr").addEventListener("change", async e => {
       $("chid").textContent = S.chId;
       $("chlink").href = S.chUrl || "https://cricheroes.com/player-profile/" + S.chId;
       $("idok").classList.remove("hide"); $("manual").classList.add("hide");
-      $("pt-qr").textContent = "QR read successfully";
+      $("pt-qr").textContent = "QR read successfully"; lookup(S.chId);
     } else {
       $("idok").classList.add("hide"); $("manual").classList.remove("hide");
       $("pt-qr").textContent = "QR added";
@@ -575,19 +621,19 @@ async function submit(){
     dob: isMen() ? "" : $("dob").value, parent: isMen() ? "" : $("parent").value.trim(),
     cricheroesId: id, cricheroesLink: isMen() ? (S.chUrl || "https://cricheroes.com/player-profile/" + id) : "",
     idSource: isMen() ? (S.chId ? "QR" : "Manual") : "",
-    photo: S.photo, qr: isMen() ? S.qr : "", agreed: true
+    photo: S.photo, qr: isMen() ? S.qr : "", agreed: true,
+    moment: $("moment").value.trim().slice(0, 70)
   };
   try {
     const out = await (await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) })).json();
     if (!out.ok) { err("form", out.message || "Couldn't submit. Please try again."); return; }
-    $("tk-img").src = S.photo;
-    $("tk-name").textContent = `${payload.name} · ${payload.category} · ${payload.block}`;
-    $("tk-no").textContent = out.regNo;
-    const msg = `I've registered for Sobha Cricket Carnival 2027! 🏏 Reg no. ${out.regNo}. Register here: ${location.href.split("#")[0]}`;
+    $("tk-name").textContent = `${payload.name} · ${payload.category} · ${payload.block} · Reg no. ${out.regNo}`;
+    const msg = `I've registered for Sobha Cricket Carnival 2027! 🏏 Reg no. ${out.regNo}. Register here: ${location.href.split("#")[0].split("?")[0]}`;
     $("wa").href = "https://wa.me/?text=" + encodeURIComponent(msg);
     $("f").classList.add("hide"); document.querySelector(".prog").classList.add("hide");
     $("done").classList.remove("hide"); $("v-register").scrollTop = 0;
     confetti();
+    makePoster({ ...payload, regNo: out.regNo, journey: out.journey || null, profile: out.profile || null, msg });
   } catch {
     err("form", "Couldn't reach the server. Check your internet and try again.");
   } finally {
@@ -596,7 +642,8 @@ async function submit(){
 }
 $("again").addEventListener("click", () => {
   $("f").reset();
-  Object.assign(S, { cat: "", block: "", photo: "", qr: "", chId: "", chUrl: "" });
+  Object.assign(S, { cat: "", block: "", photo: "", qr: "", chId: "", chUrl: "", journey: null }); lastLook = "";
+  $("welcome").classList.add("hide");
   document.querySelectorAll(".chip,.cat").forEach(x => x.setAttribute("aria-pressed", "false"));
   document.querySelectorAll(".pick").forEach(x => x.classList.remove("done"));
   $("ph-photo").innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
@@ -606,6 +653,32 @@ $("again").addEventListener("click", () => {
   $("idok").classList.add("hide"); $("manual").classList.add("hide");
   $("done").classList.add("hide"); $("f").classList.remove("hide"); document.querySelector(".prog").classList.remove("hide");
   syncCat(); showStep(1);
+});
+
+/* ---------- poster ---------- */
+let posterBlob = null, posterName = "";
+async function makePoster(d){
+  posterBlob = null; $("poster").removeAttribute("src"); $("pmake").classList.remove("hide");
+  for (let i = 0; i < 40 && !window.SCCPoster; i++) await new Promise(r => setTimeout(r, 100));
+  const p = d.profile, style = p ? [p.role, p.bat === "RHB" ? "Right-hand bat" : p.bat === "LHB" ? "Left-hand bat" : "", p.bowl].filter(Boolean).join(" · ") : "";
+  const c = await SCCPoster.draw({ name: d.name, category: d.category, block: d.block, regNo: d.regNo, photo: d.photo,
+    logo: "logo.webp", journey: d.journey, moment: d.moment, style });
+  posterBlob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.9));
+  posterName = `SCC2027-${d.regNo}-${d.name.replace(/[^A-Za-z]+/g, "-")}.jpg`;
+  $("poster").src = URL.createObjectURL(posterBlob); $("pmake").classList.add("hide");
+  S.shareText = d.msg;
+}
+$("dl").addEventListener("click", () => {
+  if (!posterBlob) return;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(posterBlob); a.download = posterName;
+  document.body.appendChild(a); a.click(); a.remove();
+});
+$("share").addEventListener("click", async () => {
+  if (!posterBlob) return;
+  const file = new File([posterBlob], posterName, { type: "image/jpeg" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], text: S.shareText }); } catch (e) {}
+  } else { $("dl").click(); }
 });
 
 /* ---------- confetti (light, ~1.8 s) ---------- */
