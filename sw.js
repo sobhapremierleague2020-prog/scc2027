@@ -2,12 +2,12 @@
    Page: network first (so updates show), falls back to the saved copy after 4 s or when offline.
    Images, scripts, fonts, QR reader: served from the saved copy, refreshed in the background.
    Registrations (script.google.com) are never cached. */
-const CACHE = "scc27-v4";
+const CACHE = "scc27-v5";
 const CORE = ["./", "index.html", "poster.js", "logo.webp", "ruby-mavericks.webp", "ruby-2.webp",
   "ruby-platinum.webp", "garrison.webp", "aspire-titans.webp", "elite.webp"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
@@ -24,7 +24,7 @@ self.addEventListener("fetch", e => {
     e.respondWith((async () => {
       const cache = await caches.open(CACHE);
       try {
-        const res = await timeout(fetch(req), 4000);
+        const res = await timeout(fetch(req, { cache: "no-cache" }), 4000);   // always check for a newer page
         if (res.ok) cache.put("index.html", res.clone());
         return res;
       } catch (err) {
