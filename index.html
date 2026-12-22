@@ -222,17 +222,71 @@ h2{font-size:28px;color:var(--navy)}
 .nav{display:flex;gap:10px;margin-top:16px}
 .nav .btn{flex:1}
 .nav .back{flex:0 0 auto;padding:0 16px}
+</style>
+<style>
+/* ---- one screen per step: no scrolling, Next always visible ---- */
+#v-register.on{display:flex;flex-direction:column;overflow:hidden;padding-bottom:12px}
+#v-register .prog{flex:none;margin-bottom:10px}
+#f{flex:1;min-height:0;display:flex;flex-direction:column}
+#f.hide{display:none!important}
+#f .step.on{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 2px 8px;margin:0 -2px}
+#f .nav{flex:none;margin-top:8px}
+#done:not(.hide){flex:1;min-height:0;display:flex;flex-direction:column}
+#done .poster{flex:1;min-height:0;max-height:none;aspect-ratio:auto;width:100%;background:transparent;box-shadow:none;border-radius:0}
+#done .poster img{border-radius:14px}
+#done .cta-row{margin-top:10px;flex:none}
+#done .cta-row .btn{min-height:46px}
+#pending,#closed{flex:none}
+.lbl{font-weight:700;font-size:13px;color:var(--navy);margin-bottom:6px}
+.lbl .req,.q .req,.sub .req{color:var(--red)}
+.step[data-k="home"] .f{margin-top:14px}
+.step .dl{margin:0 0 10px;padding:7px 10px;font-size:12.5px;border-radius:12px;gap:8px;line-height:1.35}
+.step[data-k="home"] .chips{grid-template-columns:repeat(4,1fr);gap:6px}
+.step[data-k="home"] .chip{font-size:13px;line-height:1.15;padding:0 4px}
+.step[data-k="ch"] .welcome{font-size:13px;padding:8px 10px;margin-top:6px}
+.step[data-k="ch"] .idok{margin-top:6px;padding:7px 10px}
+.step[data-k="ch"] #manual{margin:8px 0 0}
+.step[data-k="ch"] #manual .hint{margin-top:3px}
+.step[data-k="ch"].compact .sub{display:none}
+.guide ol{gap:6px;padding:8px 12px 2px 32px;font-size:14px}
+.guide summary{padding:10px 12px}
+.gnote{margin:6px 12px 8px;font-size:12.5px}
+.linkbtn{margin-top:4px;font-size:13.5px}
+@media (max-width:919px){ body.filling .tabs{display:none} }
+@media (max-height:720px){
+  .q{font-size:23px}
+  .sub{margin:2px 0 10px;font-size:14px}
+  .pick .ph{width:58px;height:58px}
+  .pick{padding:10px}
+  .f input{height:46px}
+  .chip{min-height:42px}
+  .cat{padding:10px 12px}.cat .ic{width:46px;height:46px}
+  .btn{min-height:46px}
+  #v-register.on{padding-top:10px}
+}
+@media (max-height:680px){
+  .cat{padding:8px 12px}.cat .ic{width:42px;height:42px;font-size:18px}.cats{gap:8px}
+  .step[data-k="ch"] .sub{display:none}
+  .guide ol{gap:3px;font-size:13.5px}
+  .gnote{margin:4px 12px 6px}
+  .top{padding-top:calc(7px + var(--sat));padding-bottom:7px}.top img{width:34px;height:34px}
+  #v-register.on{padding-top:8px}#v-register .prog{margin-bottom:8px}
+  .q{font-size:22px}.f{margin-bottom:9px}.f label{margin-bottom:4px}
+  .pick .ph{width:52px;height:52px}
+}
+</style>
+<style>
 .busy{display:inline-block;width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 </style>
       <!-- REGISTER -->
       <section class="view" id="v-register" aria-label="Register">
         <div class="closed" id="closed" hidden><div class="big">🏁</div><h2>Registrations are closed</h2><p>Player registration for Sobha Cricket Carnival 2027 closed on 3 Jan 2027.</p><p>Thank you for the huge response! See you at the ground from 16 Jan. 🏏</p><p>Questions? Vineeth Jayachandran <a href="tel:+919444600158">94446 00158</a> · G K Pillai <a href="tel:+918618401897">86184 01897</a></p></div>
-        <div class="dl" id="dl">⏳ <span id="dl-t">Registration closes on <b>3 Jan 2027, 11:59 PM</b></span></div>
         <div class="prog"><div class="bar"><i id="pbar"></i></div><small id="ptxt">Step 1 of 5</small></div>
         <form id="f" novalidate>
 
-          <div class="step on" data-step="1">
+          <div class="step on" data-step="1" data-k="cat">
+            <div class="dl" id="deadline">⏳ <span id="dl-t">Registration closes on <b>3 Jan 2027, 11:59 PM</b></span></div>
             <h2 class="q">Who's playing?</h2>
             <p class="sub">Tap a category. Only Sobha Nagasandra residents can register.</p>
             <div class="cats" id="cats">
@@ -243,62 +297,69 @@ h2{font-size:28px;color:var(--navy)}
             <div class="err" id="e-cat"></div>
           </div>
 
-          <div class="step" data-step="2">
+          <div class="step" data-k="player">
             <h2 class="q">About the player</h2>
             <p class="sub" id="s2sub">Just the basics.</p>
             <div class="f"><label for="name">Player's full name <span class="req">*</span></label><input id="name" autocomplete="name" autocapitalize="words" enterkeyhint="next" maxlength="60" placeholder="e.g. Rahul Nair"><div class="err" id="e-name"></div></div>
             <div class="f kid"><label for="dob">Date of birth <span class="req">*</span></label><input id="dob" type="date" enterkeyhint="next"><div class="hint" id="dob-hint"></div><div class="err" id="e-dob"></div></div>
-            <div class="f kid"><label for="parent">Parent / guardian name <span class="req">*</span></label><input id="parent" maxlength="60" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="e.g. Suresh Kumar"><div class="err" id="e-parent"></div></div>
-            <div class="f"><label for="phone"><span id="phone-l">Mobile number</span> <span class="req">*</span></label><input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" enterkeyhint="done" maxlength="10" placeholder="10-digit mobile, e.g. 98765 43210"><div class="err" id="e-phone"></div></div>
+            <div class="f" id="phone-f"><label for="phone"><span id="phone-l">Mobile number</span> <span class="req">*</span></label><input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" enterkeyhint="done" maxlength="10" placeholder="10-digit mobile, e.g. 98765 43210"><div class="err" id="e-phone"></div></div>
           </div>
 
-          <div class="step" data-step="3">
+          <div class="step" data-k="contact">
+            <h2 class="q">Parent's details</h2>
+            <p class="sub">We'll call this number for match updates.</p>
+            <div class="f kid"><label for="parent">Parent / guardian name <span class="req">*</span></label><input id="parent" maxlength="60" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="e.g. Suresh Kumar"><div class="err" id="e-parent"></div></div>
+            <div id="phone-slot"></div>
+          </div>
+
+          <div class="step" data-k="home">
             <h2 class="q">Where do you live?</h2>
             <p class="sub">Tap your block, then type your flat number.</p>
+            <div class="lbl">Block <span class="req">*</span></div>
             <div class="chips" id="blocks"></div>
             <div class="err" id="e-block"></div>
             <div class="f" style="margin-top:14px"><label for="flat">Flat no. <span class="req">*</span></label><input id="flat" inputmode="numeric" enterkeyhint="done" maxlength="6" placeholder="3 to 6 digits, e.g. 504"><div class="err" id="e-flat"></div></div>
           </div>
 
-          <div class="step" data-step="4">
+          <div class="step" data-k="photo">
             <h2 class="q">Show us that smile</h2>
-            <p class="sub" id="s4sub">A clear face photo helps with team lists and ID cards.</p>
-            <div class="pics">
-              <button type="button" class="pick" id="pick-photo">
+            <p class="sub" id="s4sub">A clear face photo of the player. <span class="req">*</span></p>
+            <button type="button" class="pick" id="pick-photo">
                 <span class="ph round" id="ph-photo"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>
                 <span><b id="pt-photo">Add player photo</b><small id="ps-photo">Take a selfie or choose from gallery</small></span>
               </button>
-              <div class="men">
-                <details class="guide" id="qrguide" open>
-                  <summary><span class="gi">?</span> How to get your CricHeroes QR <small>1 minute</small></summary>
-                  <ol>
-                    <li><b>Open the CricHeroes app</b> on your phone. <a href="https://cricheroes.com/" target="_blank" rel="noopener" class="glink">Open CricHeroes ›</a></li>
-                    <li><b>Go to your profile.</b> Tap your photo or name to open your player profile.</li>
-                    <li><b>Find your QR code.</b> Tap the QR icon on your profile (or tap <i>Share</i> and choose QR).</li>
-                    <li><b>Take a screenshot</b> of the QR, come back here, and tap <b>Add CricHeroes QR</b> below.</li>
-                  </ol>
-                  <p class="gnote">✓ Your form is saved. Switch to CricHeroes and come back any time; you'll continue right where you stopped.</p>
-                  <p class="gnote alt">Can't find a QR? On your CricHeroes profile tap <b>Share</b>, copy the link, and paste it in the box that appears under <b>Type ID / paste link instead</b>.</p>
-                </details>
-                <button type="button" class="pick" id="pick-qr">
+            <div class="err" id="e-photo"></div>
+            <div class="f" style="margin-top:14px"><label for="moment" id="moment-l">Your proudest cricket moment <span style="font-weight:500;color:var(--mute)">(optional, goes on your poster)</span></label><input id="moment" maxlength="70" placeholder="e.g. Hit 3 sixes in the last over to win the final"></div>
+            <input type="file" id="file-photo" accept="image/*" class="hide">
+          </div>
+
+          <div class="step" data-k="ch">
+            <h2 class="q">Your CricHeroes QR <span class="req">*</span></h2>
+            <p class="sub">For the Men's category. We read your CricHeroes ID from it.</p>
+            <details class="guide" id="qrguide" open>
+              <summary><span class="gi">?</span> How to get your QR <small>3 quick steps</small></summary>
+              <ol>
+                <li>Open the <b>CricHeroes</b> app and tap your <b>profile</b>. <a href="https://cricheroes.com/" target="_blank" rel="noopener" class="glink">Open ›</a></li>
+                <li>Tap the <b>QR icon</b> (or <i>Share</i> → <i>QR</i>).</li>
+                <li>Take a <b>screenshot</b>, come back here and tap <b>Add CricHeroes QR</b>.</li>
+              </ol>
+              <p class="gnote">✓ Your form is saved. Come back any time, you'll continue right here.</p>
+            </details>
+            <button type="button" class="pick" id="pick-qr">
                   <span class="ph" id="ph-qr"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h3v-3"/></svg></span>
                   <span><b id="pt-qr">Add CricHeroes QR</b><small id="ps-qr">Upload the screenshot of your QR</small></span>
                 </button>
-                <button type="button" class="linkbtn" id="showmanual">Type ID / paste link instead</button>
-                <div class="idok hide" id="idok">CricHeroes ID <b id="chid"></b> · <a id="chlink" target="_blank" rel="noopener">View profile</a></div>
-                <div class="f hide" id="manual" style="margin-top:10px"><label for="chmanual" id="manual-l">CricHeroes ID or profile link</label><input id="chmanual" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 3381424 or paste your profile link"><div class="hint" id="manual-h">The ID is the number in your profile link: cricheroes.com/player-profile/<b>3381424</b>/your-name</div></div>
-                <div class="welcome hide" id="welcome"></div>
-              </div>
-              <div class="f" style="margin:0"><label for="moment" id="moment-l">Your proudest cricket moment <span style="font-weight:500;color:var(--mute)">(optional, goes on your poster)</span></label><input id="moment" maxlength="70" placeholder="e.g. Hit 3 sixes in the last over to win the final"></div>
-            </div>
-            <input type="file" id="file-photo" accept="image/*" class="hide">
+            <div class="err" id="e-qr"></div>
+            <div class="idok hide" id="idok">CricHeroes ID <b id="chid"></b> · <a id="chlink" target="_blank" rel="noopener">View profile</a></div>
+            <button type="button" class="linkbtn" id="showmanual">QR not reading? Type your ID or paste your profile link</button>
+            <div class="f hide" id="manual" style="margin-top:10px"><label for="chmanual" id="manual-l">CricHeroes ID or profile link</label><input id="chmanual" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 3381424 or paste your profile link"><div class="hint" id="manual-h">The ID is the number in your profile link: cricheroes.com/player-profile/<b>3381424</b>/your-name</div></div>
+            <div class="welcome hide" id="welcome"></div>
             <input type="file" id="file-qr" accept="image/*" class="hide">
-            <div class="err" id="e-pics"></div>
           </div>
 
-          <div class="step" data-step="5">
+          <div class="step" data-k="review">
             <h2 class="q">All set?</h2>
-            <p class="sub">Check your details and confirm.</p>
+            <p class="sub">Check the details and tick to confirm.</p>
             <div class="review"><img id="rv-img" alt=""><div><b id="rv-name"></b><small id="rv-1"></small><small id="rv-2"></small></div></div>
             <label class="agree"><input type="checkbox" id="agree"><span>I'm a resident of Sobha Nagasandra and I'll be available for the warm-ups (9 & 10 Jan) and the tournament (16–24 Jan 2027).</span></label>
             <div class="err" id="e-agree"></div>
@@ -379,6 +440,15 @@ h3{font-size:22px;color:var(--navy);margin:18px 0 0}
 .sched b{font:700 18px "Saira Condensed",Inter;color:var(--navy)}
 .sched span{color:var(--mute);font-size:13px;text-align:right}
 .sched .final{border-left-color:var(--gold);background:#fffaf0}
+.sched b{white-space:nowrap}
+.teams img{width:74%;height:auto;margin:0 auto;display:block}
+#v-teams h3{margin-top:14px}
+@media (max-height:760px){
+  .sched{gap:6px}.sched div{padding:7px 12px}.sched b{font-size:16.5px}.sched span{font-size:12.5px;line-height:1.25}
+  .teams{gap:8px}.teams figure{padding:6px 4px}.teams img{width:64%}
+  .roll div{padding:6px 4px}.roll b{font-size:18px}
+  #v-teams h2,#v-dates h2{font-size:26px}
+}
 </style>
       <!-- TEAMS -->
       <section class="view" id="v-teams" aria-label="Teams">
@@ -461,7 +531,7 @@ function tick(){
     const html = [[d,d===1?"day":"days"],[h,"hrs"],[m,"mins"],[sec,"secs"]].map(([v,l]) => `<div><b>${String(v).padStart(2,"0")}</b><small>${l}</small></div>`).join("");
     counters.forEach(c => c.innerHTML = html);
     cdls.forEach(l => l.innerHTML = 'Registration closes in<i>Last date: 3 Jan 2027, 11:59 PM</i>');
-    const dl = document.getElementById("dl"), dt = document.getElementById("dl-t");
+    const dl = document.getElementById("deadline"), dt = document.getElementById("dl-t");
     if (dl) {
       const hot = s < 3*86400;
       dl.classList.toggle("hot", hot);
@@ -474,7 +544,7 @@ function tick(){
 function applyClosed(shut){
   const c = document.getElementById("closed"); if (!c) return;
   c.hidden = !shut;
-  document.querySelectorAll("#dl, #v-register .prog, #f").forEach(e => e.style.display = shut ? "none" : "");
+  document.querySelectorAll("#deadline, #v-register .prog, #f").forEach(e => e.style.display = shut ? "none" : "");
   document.querySelectorAll('.hero [data-go="register"]').forEach(b => b.textContent = shut ? "Registrations closed" : "Register as a player");
 }
 tick(); setInterval(tick, 1000);
@@ -491,23 +561,30 @@ wide.addEventListener("change", () => { if (wide.matches && $("v-home").classLis
 
 /* ---------- form state ---------- */
 const S = { step: 1, cat: "", block: "", photo: "", qr: "", chId: "", chUrl: "" };
-const TOTAL = 5;
+const TOTAL = 6;
 const isMen = () => S.cat === "Men";
+const SEQ_MEN = ["cat","player","home","photo","ch","review"], SEQ_KID = ["cat","player","contact","home","photo","review"];
+const seq = () => (S.cat && !isMen()) ? SEQ_KID : SEQ_MEN;
+const key = n => seq()[n - 1];
+const stepEl = n => document.querySelector(`.step[data-k="${key(n)}"]`);
 
 function showStep(n){
+  n = Math.min(Math.max(1, n), TOTAL);
   S.step = n;
-  document.querySelectorAll(".step").forEach(s => s.classList.toggle("on", +s.dataset.step === n));
+  const k = key(n);
+  document.querySelectorAll(".step").forEach(s => s.classList.toggle("on", s.dataset.k === k));
+  document.body.classList.toggle("filling", n > 1);
   $("pbar").style.width = (n / TOTAL * 100) + "%";
   $("ptxt").textContent = `Step ${n} of ${TOTAL}`;
   $("back").classList.toggle("hide", n === 1);
   $("next").textContent = n === TOTAL ? "Submit registration" : "Next";
-  if (n === 5) fillReview();
-  $("v-register").scrollTop = 0;
-  if (n === 2 || n === 3) {
-    const first = [...document.querySelector(`.step[data-step="${n}"]`).querySelectorAll("input")].find(i => i.offsetParent && !i.value);
+  if (k === "review") fillReview();
+  $("v-register").scrollTop = 0; stepEl(n).scrollTop = 0;
+  if (k === "player" || k === "contact" || k === "home") {
+    const first = [...stepEl(n).querySelectorAll("input")].find(i => i.offsetParent && !i.value);
     if (first && first.type !== "date") setTimeout(() => first.focus({ preventScroll: true }), 250);
   }
-  if (n === 4 && isMen()) loadJsQR();   // fetch the QR reader early, quietly
+  if ((k === "photo" || k === "ch") && isMen()) loadJsQR();   // fetch the QR reader early, quietly
   saveDraft();
 }
 function syncCat(){
@@ -515,8 +592,9 @@ function syncCat(){
   document.querySelectorAll(".kid").forEach(e => e.classList.toggle("hide", isMen()));
   document.querySelectorAll(".men").forEach(e => e.classList.toggle("hide", !isMen()));
   $("phone-l").textContent = isMen() ? "Mobile number" : "Parent's mobile number";
+  (isMen() || !S.cat ? document.querySelector('.step[data-k="player"]') : $("phone-slot")).appendChild($("phone-f"));
   $("s2sub").textContent = isMen() ? "Just the basics." : "A few details about your little champion.";
-  $("s4sub").textContent = isMen() ? "Add your photo and your CricHeroes QR." : "A clear face photo of the player.";
+  $("s4sub").innerHTML = 'A clear face photo of the player. <span class="req">*</span>';
   if (!isMen() && S.cat) {
     const d = BORN_AFTER[S.cat], min = new Date(new Date(d).getTime() + 864e5).toISOString().slice(0, 10);
     $("dob").min = min; $("dob").max = "2022-01-01";
@@ -535,11 +613,18 @@ $("blocks").addEventListener("click", e => {
   document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === c));
 });
 $("phone").addEventListener("input", e => e.target.value = e.target.value.replace(/\D/g, "").slice(0, 10));
-$("showmanual").addEventListener("click", () => { $("manual").classList.remove("hide"); $("chmanual").focus(); });
+$("showmanual").addEventListener("click", () => { $("manual").classList.remove("hide"); $("qrguide").open = false; $("chmanual").focus(); chLayout(); });
+function chLayout(){
+  const st = document.querySelector('.step[data-k="ch"]');
+  $("showmanual").classList.toggle("hide", !$("manual").classList.contains("hide") || !$("idok").classList.contains("hide"));
+  st.classList.toggle("compact", !$("qrguide").open);
+}
+$("qrguide").addEventListener("toggle", chLayout);
+new MutationObserver(chLayout).observe(document.querySelector('.step[data-k="ch"]'), { subtree: true, attributes: true, attributeFilter: ["class"] });
 let resolveT = 0;
 $("chmanual").addEventListener("input", e => {
   const v = e.target.value.trim();
-  clearTimeout(resolveT); err("pics", "");
+  clearTimeout(resolveT); err("qr", "");
   if (/^\d+$/.test(v) || !v) { $("manual-h").textContent = v && v.length < 4 ? "Keep typing your ID…" : "The ID is the number in your profile link."; lookupSoon(v); return; }
   const m = v.match(/player-profile\/(\d{3,10})/i);
   if (m) { e.target.value = m[1]; $("manual-h").textContent = "Got it! ID taken from your link."; lookupSoon(m[1]); saveDraft(); return; }
@@ -611,30 +696,33 @@ function err(id, msg){
   return !msg;
 }
 function validate(n){
-  let ok = true;
-  if (n === 1) ok = err("cat", S.cat ? "" : "Tap a category to continue.");
-  if (n === 2) {
+  let ok = true; const k = key(n);
+  if (k === "cat") ok = err("cat", S.cat ? "" : "Tap a category to continue.");
+  if (k === "player") {
     const nm = $("name").value.trim().replace(/\s+/g, " ");
     ok = err("name", !nm ? "Please enter the full name." : !/^[A-Za-z][A-Za-z .'-]{2,59}$/.test(nm) || nm.replace(/[^A-Za-z]/g, "").length < 3 ? "Use letters only (no numbers or symbols)." : "") && ok;
     if (!isMen()) {
       const dob = $("dob").value, lim = BORN_AFTER[S.cat];
       ok = err("dob", !dob ? "Please add the date of birth." : dob <= lim ? `Too old for ${S.cat}: must be born after ${fmt(lim)} (age as on 1 Jan 2027).` : dob > "2022-01-01" ? "Please check the date of birth." : "") && ok;
-      ok = err("parent", /^[A-Za-z][A-Za-z .'-]{1,59}$/.test($("parent").value.trim()) ? "" : "Please add the parent's name (letters only).") && ok;
     }
-    ok = err("phone", /^[6-9]\d{9}$/.test($("phone").value) ? "" : "Enter a valid 10-digit mobile number.") && ok;
   }
-  if (n === 3) {
+  if ((k === "player" && isMen()) || k === "contact")
+    ok = err("phone", /^[6-9]\d{9}$/.test($("phone").value) ? "" : "Enter a valid 10-digit mobile number.") && ok;
+  if (k === "contact")
+    ok = err("parent", /^[A-Za-z][A-Za-z .'-]{1,59}$/.test($("parent").value.trim()) ? "" : "Please add the parent's name (letters only).") && ok;
+  if (k === "home") {
     ok = err("block", S.block ? "" : "Tap your block.") && ok;
     ok = err("flat", /^\d{3,6}$/.test($("flat").value.trim()) ? "" : "Flat number should be 3 to 6 digits, e.g. 504.") && ok;
   }
-  if (n === 4) {
+  if (k === "photo") ok = err("photo", S.photo ? "" : "Please add the player's photo (tap the box above).");
+  if (k === "ch") {
     const id = S.chId || $("chmanual").value.trim();
-    const m = !S.photo ? "Please add the player's photo."
-      : isMen() && !S.qr ? "Please add your CricHeroes QR."
-      : isMen() && !/^\d{3,10}$/.test(id) ? "Please type your CricHeroes ID (or paste your profile link) below the QR." : "";
-    ok = err("pics", m);
+    ok = err("qr", !S.qr ? "Please add the screenshot of your CricHeroes QR (see the 3 steps above)."
+      : !/^\d{3,10}$/.test(id) ? "We couldn't read the ID. Please type your CricHeroes ID or paste your profile link." : "");
+    if (!ok && S.qr) { $("manual").classList.remove("hide"); $("qrguide").open = false; }
   }
-  if (n === 5) ok = err("agree", $("agree").checked ? "" : "Please tick to confirm.");
+  if (k === "review") ok = err("agree", $("agree").checked ? "" : "Please tick to confirm.");
+  if (!ok) { const e = stepEl(n).querySelector(".err:not(:empty)"); if (e) e.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
   return ok;
 }
 $("back").addEventListener("click", () => showStep(Math.max(1, S.step - 1)));
@@ -709,7 +797,7 @@ $("pick-qr").addEventListener("click", () => $("file-qr").click());
 
 $("file-photo").addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-  err("pics", ""); $("pt-photo").textContent = "Getting your photo ready…";
+  err("photo", ""); $("pt-photo").textContent = "Getting your photo ready…";
   try {
     const img = await loadImg(f);
     if (Math.min(img.naturalWidth, img.naturalHeight) < 250) throw new Error("small");
@@ -721,13 +809,13 @@ $("file-photo").addEventListener("change", async e => {
     $("ps-photo").textContent = "Tap to change the photo";
   } catch (x) {
     S.photo = ""; $("pt-photo").textContent = "Add player photo"; $("pick-photo").classList.remove("done");
-    err("pics", x && x.message === "small" ? "That photo is too small. Please use a clearer photo." : x && x.message === "blank" ? "That photo looks blank. Please choose a clear face photo." : "That file couldn't be opened. Please choose a JPG or PNG photo.");
+    err("photo", x && x.message === "small" ? "That photo is too small. Please use a clearer photo." : x && x.message === "blank" ? "That photo looks blank. Please choose a clear face photo." : "That file couldn't be opened. Please choose a JPG or PNG photo.");
   }
 });
 $("file-qr").addEventListener("click", loadJsQR, { once: true });
 $("file-qr").addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-  err("pics", ""); $("pt-qr").textContent = "Reading your QR…";
+  err("qr", ""); $("pt-qr").textContent = "Reading your QR…";
   try {
     const img = await loadImg(f);
     S.qr = compressQR(img);
@@ -743,13 +831,13 @@ $("file-qr").addEventListener("change", async e => {
       $("pt-qr").textContent = "QR read successfully"; lookup(S.chId); $("qrguide").open = false;
     } else {
       $("idok").classList.add("hide"); $("manual").classList.remove("hide");
-      $("manual-l").textContent = "We couldn't read the QR. Type your CricHeroes ID or paste your profile link";
+      $("manual-l").textContent = "Couldn't read the QR. Type your ID or paste your profile link";
       $("pt-qr").textContent = "QR added";
     }
     $("ps-qr").textContent = "Tap to change the image"; saveDraft();
   } catch {
     $("pt-qr").textContent = "Add CricHeroes QR";
-    err("pics", "That file couldn't be opened. Please upload a screenshot (JPG or PNG).");
+    err("qr", "That file couldn't be opened. Please upload a screenshot (JPG or PNG).");
   }
 });
 
@@ -817,12 +905,14 @@ function showSuccess(payload, out){
   const msg = `I've registered for Sobha Cricket Carnival 2027! 🏏 Reg no. ${out.regNo}. Register here: ${location.href.split("#")[0].split("?")[0]}`;
   $("wa").href = "https://wa.me/?text=" + encodeURIComponent(msg);
   $("f").classList.add("hide"); document.querySelector(".prog").classList.add("hide");
+  document.body.classList.remove("filling");
   $("done").classList.remove("hide"); go("register"); $("v-register").scrollTop = 0;
   confetti();
   makePoster({ ...payload, regNo: out.regNo, journey: out.journey || null, profile: out.profile || null, msg });
 }
 function showPending(){
   $("f").classList.add("hide"); document.querySelector(".prog").classList.add("hide");
+  document.body.classList.remove("filling");
   $("pending").classList.remove("hide"); go("register"); $("v-register").scrollTop = 0;
 }
 let flushing = false;
@@ -941,7 +1031,7 @@ function restoreDraft(){
   if ($("chmanual").value) $("manual").classList.remove("hide");
   if (S.chId) { $("chid").textContent = S.chId; $("chlink").href = S.chUrl || "https://cricheroes.com/player-profile/" + S.chId; $("idok").classList.remove("hide"); }
   else if (d.qr) $("manual").classList.remove("hide");
-  syncCat(); go("register"); showStep(Math.min(Math.max(1, d.step || 2), 5));
+  syncCat(); go("register"); showStep(Math.min(Math.max(1, d.step || 2), TOTAL));
   const id = S.chId || $("chmanual").value; if (/^\d{4,10}$/.test(id)) lookup(id);
   toast("Welcome back! We kept your unfinished form.");
   return true;
