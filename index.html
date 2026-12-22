@@ -107,9 +107,9 @@ h2{font-size:28px;color:var(--navy)}
 <div class="crop hide" id="crop" role="dialog" aria-modal="true" aria-labelledby="crop-t">
   <div class="crop-in">
     <h2 class="q" id="crop-t" style="color:#fff">Fit your face in the circle</h2>
-    <p class="crop-s">Drag to move · pinch or use the slider to zoom</p>
+    <p class="crop-s" id="crop-s">Drag to move · pinch or use the slider to zoom</p>
     <div class="stage" id="stage"><canvas id="cropc"></canvas><div class="ring"></div></div>
-    <div class="zoom"><span>−</span><input type="range" id="zoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><span>+</span></div>
+    <div class="zoom"><span>−</span><input type="range" id="zoom" min="1" max="6" step="0.01" value="1" aria-label="Zoom"><span>+</span></div>
     <div class="crop-b"><button type="button" class="btn ghost" id="crop-x">Choose another</button><button type="button" class="btn red" id="crop-ok">Use this photo</button></div>
   </div>
 </div>
@@ -708,7 +708,8 @@ function showStep(n){
     const first = [...stepEl(n).querySelectorAll("input")].find(i => i.offsetParent && !i.value);
     if (first && first.type !== "date") setTimeout(() => first.focus({ preventScroll: true }), 250);
   }
-  if ((k === "photo" || k === "ch") && isMen()) loadJsQR();   // fetch the QR reader early, quietly
+  if ((k === "photo" || k === "ch") && isMen()) loadJsQR();
+  if (n >= 2) (window.requestIdleCallback || setTimeout)(() => loadFaceFinder());   // fetch the face finder early, quietly   // fetch the QR reader early, quietly
   saveDraft();
 }
 function radio(name){ const r = document.querySelector(`input[name="${name}"]:checked`); return r ? r.value : ""; }
@@ -898,39 +899,97 @@ function canvasOf(img, max){
   return [c, x];
 }
 /* square-ish photo, max 600px, JPEG ~40-70 KB */
-/* face cropper: the player drags/zooms so the face sits in the circle; saves a 480x480 square */
+/* ---------- face finder: loads quietly in the background; the form still works without it ---------- */
+let fdP = null;
+function loadScript(src){ return new Promise((ok, bad) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }); }
+function loadFaceFinder(){
+  if (fdP) return fdP;
+  fdP = (async () => {
+    if ("FaceDetector" in window) {
+      try { const fd = new FaceDetector({ fastMode: true, maxDetectedFaces: 5 }); const t = document.createElement("canvas"); t.width = t.height = 8; await fd.detect(t);
+        return async c => (await fd.detect(c)).map(f => ({ x: f.boundingBox.x, y: f.boundingBox.y, w: f.boundingBox.width, h: f.boundingBox.height })); } catch (e) {}
+    }
+    await loadScript("https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js");
+    await faceapi.nets.tinyFaceDetector.loadFromUri("https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights");
+    return async (c, inp) => (await faceapi.detectAllFaces(c, new faceapi.TinyFaceDetectorOptions({ inputSize: inp || 416, scoreThreshold: 0.35 })))
+      .map(d => ({ x: d.box.x, y: d.box.y, w: d.box.width, h: d.box.height }));
+  })().catch(() => null);
+  return fdP;
+}
+async function findFace(img){
+  try {
+    const detect = await Promise.race([loadFaceFinder(), new Promise(r => setTimeout(() => r(null), 12000))]);
+    if (!detect) return null;
+    let fs = [], k = 1;
+    for (const [px, inp] of [[640, 416], [1024, 608]]) {          // second, sharper pass finds small faces in distant shots
+      k = Math.min(1, px / Math.max(img.naturalWidth, img.naturalHeight)); const c = document.createElement("canvas");
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      fs = (await detect(c, inp)).filter(f => f.w > 8 && f.h > 8);
+      if (fs.length) break;
+    }
+    if (!fs.length) return null;
+    const f = fs.sort((a, b) => b.w * b.h - a.w * a.h)[0];          // the biggest face is the player
+    return { x: f.x / k, y: f.y / k, w: f.w / k, h: f.h / k };
+  } catch (e) { return null; }
+}
+
+/* face cropper: opens centred on the face (when found); the player can drag/zoom;
+   on save, if the face isn't properly inside the circle, it is corrected automatically. Output: 480x480 square */
+const ZMAX = 6;
 function cropPhoto(img){
   return new Promise(done => {
-    const box = $("crop"), st = $("stage"), cv = $("cropc"), zm = $("zoom");
+    const box = $("crop"), st = $("stage"), cv = $("cropc"), zm = $("zoom"), msg = $("crop-s");
     const size = Math.max(220, Math.min(innerWidth - 32, innerHeight - 250, 380));
     box.style.setProperty("--st", size + "px");
     const dpr = Math.min(2, devicePixelRatio || 1); cv.width = cv.height = Math.round(size * dpr);
     const x = cv.getContext("2d"), W = img.naturalWidth, H = img.naturalHeight;
-    const base = Math.max(size / W, size / H);          // "cover" scale
-    let z = 1, cx = W / 2, cy = Math.min(H / 2, Math.max(size / base / 2, H * 0.38));  // start a little above centre: faces sit high in most photos
-    const clamp = () => { const half = size / (base * z) / 2; cx = Math.min(W - half, Math.max(half, cx)); cy = Math.min(H - half, Math.max(half, cy)); };
+    const base = Math.max(size / W, size / H);
+    let z = 1, cx = W / 2, cy = Math.min(H / 2, Math.max(size / base / 2, H * 0.38)), face = null, touched = false, anim = 0;
+    const vis = () => size / (base * z);                             // side of the visible square, in photo pixels
+    const clamp = () => { z = Math.min(ZMAX, Math.max(1, z)); const half = vis() / 2; cx = Math.min(W - half, Math.max(half, cx)); cy = Math.min(H - half, Math.max(half, cy)); };
     const draw = () => { clamp(); const k = base * z * dpr; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = "#000"; x.fillRect(0, 0, cv.width, cv.height);
-      x.setTransform(k, 0, 0, k, cv.width / 2 - cx * k, cv.height / 2 - cy * k); x.drawImage(img, 0, 0); };
-    zm.value = 1; draw();
+      x.setTransform(k, 0, 0, k, cv.width / 2 - cx * k, cv.height / 2 - cy * k); x.drawImage(img, 0, 0); zm.value = z; };
+    const ideal = f => { const side = Math.max(f.h * 2.5, f.w * 2.4); return { z: Math.min(ZMAX, Math.max(1, size / (base * side))), cx: f.x + f.w / 2, cy: f.y + f.h / 2 + side * 0.06 }; };
+    const good = () => { if (!face) return true; const s = vis(), fx = face.x + face.w / 2, fy = face.y + face.h / 2;
+      return Math.abs(fx - cx) / s < 0.2 && Math.abs(fy - cy) / s < 0.22 && face.h / s >= 0.24 && face.h / s <= 0.8; };
+    const goTo = (t, ms) => { cancelAnimationFrame(anim); const s = { z, cx, cy }, t0 = performance.now();
+      const step = now => { const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+        z = s.z + (t.z - s.z) * e; cx = s.cx + (t.cx - s.cx) * e; cy = s.cy + (t.cy - s.cy) * e; draw(); if (k < 1) anim = requestAnimationFrame(step); };
+      anim = requestAnimationFrame(step); };
+    msg.textContent = "Finding your face…"; draw();
+    const facePromise = findFace(img).then(f => {
+      face = f;
+      if (box.classList.contains("hide")) return;
+      if (f) { msg.textContent = "✓ Face found and centred. Drag or zoom to adjust."; if (!touched) goTo(ideal(f), 500); }
+      else msg.textContent = "Drag to move · pinch or use the slider to zoom. Keep the face inside the circle.";
+    });
     const pts = new Map(); let pinch0 = 0, z0 = 1;
-    const down = e => { st.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); z0 = z; } };
+    const down = e => { touched = true; cancelAnimationFrame(anim); st.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); z0 = z; } };
     const move = e => { if (!pts.has(e.pointerId)) return; const p = pts.get(e.pointerId);
       if (pts.size === 1) { const k = base * z; cx -= (e.clientX - p[0]) / k; cy -= (e.clientY - p[1]) / k; }
       pts.set(e.pointerId, [e.clientX, e.clientY]);
-      if (pts.size === 2 && pinch0) { const [a, b] = [...pts.values()]; z = Math.min(4, Math.max(1, z0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch0)); zm.value = z; }
+      if (pts.size === 2 && pinch0) { const [a, b] = [...pts.values()]; z = z0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch0; }
       draw(); };
     const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch0 = 0; };
-    const wheel = e => { e.preventDefault(); z = Math.min(4, Math.max(1, z * (e.deltaY < 0 ? 1.08 : 0.92))); zm.value = z; draw(); };
-    const slide = () => { z = +zm.value; draw(); };
-    const finish = ok => {
+    const wheel = e => { e.preventDefault(); touched = true; z *= e.deltaY < 0 ? 1.08 : 0.92; draw(); };
+    const slide = () => { touched = true; z = +zm.value; draw(); };
+    let busy = false;
+    const finish = async ok => {
+      if (busy) return; busy = true;
+      if (ok) {
+        if (face === null) { $("crop-ok").textContent = "Checking…"; await Promise.race([facePromise, new Promise(r => setTimeout(r, 3000))]); $("crop-ok").textContent = "Use this photo"; }
+        if (!good()) { const t = ideal(face); cancelAnimationFrame(anim); z = t.z; cx = t.cx; cy = t.cy; draw(); S.autoFixed = true; } else S.autoFixed = false;
+      }
       st.removeEventListener("pointerdown", down); st.removeEventListener("pointermove", move); st.removeEventListener("pointerup", up); st.removeEventListener("pointercancel", up);
       st.removeEventListener("wheel", wheel); zm.removeEventListener("input", slide); $("crop-ok").onclick = $("crop-x").onclick = null;
-      box.classList.add("hide"); document.removeEventListener("keydown", key);
+      box.classList.add("hide"); document.removeEventListener("keydown", key); cancelAnimationFrame(anim);
       if (!ok) return done("");
+      clamp();
       const out = 480, c = document.createElement("canvas"); c.width = c.height = out;
-      const k = out / (size / (base * z)), o = c.getContext("2d"); o.fillStyle = "#fff"; o.fillRect(0, 0, out, out);
+      const k = out / vis(), o = c.getContext("2d"); o.fillStyle = "#fff"; o.fillRect(0, 0, out, out); o.imageSmoothingQuality = "high";
       o.setTransform(k, 0, 0, k, out / 2 - cx * k, out / 2 - cy * k); o.drawImage(img, 0, 0);
-      let q = 0.78, d = c.toDataURL("image/jpeg", q);
+      let q = 0.8, d = c.toDataURL("image/jpeg", q);
       while (d.length > 95000 && q > 0.4) { q -= 0.08; d = c.toDataURL("image/jpeg", q); }
       done(d);
     };
@@ -1001,6 +1060,7 @@ $("file-photo").addEventListener("change", async e => {
     $("pick-photo").classList.add("done");
     $("pt-photo").textContent = "Looking great!"; saveDraft();
     $("ps-photo").textContent = "Tap to change the photo";
+    if (S.autoFixed) toast("We adjusted the photo so the face is clearly visible ✓");
   } catch (x) {
     S.photo = ""; $("pt-photo").textContent = "Add player photo"; $("pick-photo").classList.remove("done");
     err("photo", x && x.message === "small" ? "That photo is too small. Please use a clearer photo." : x && x.message === "blank" ? "That photo looks blank. Please choose a clear face photo." : "That file couldn't be opened. Please choose a JPG or PNG photo.");
