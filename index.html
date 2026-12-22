@@ -13,7 +13,10 @@
 <link rel="preload" as="image" href="logo.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&display=swap"></noscript>
 <style>
 :root{--navy:#0c1a3d;--navy2:#16295a;--red:#e0233d;--red2:#c21a31;--pink:#ff8ea0;--gold:#ffc83d;--paper:#f4f6fb;--ink:#121a2e;--mute:#5d6680;--line:#e0e5f0;--ok:#11905a;--r:16px;
   --h:100dvh;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
@@ -111,6 +114,7 @@ h2{font-size:28px;color:var(--navy)}
       <b>Sobha Cricket Carnival 2027<small>Player registration · Sobha Nagasandra</small></b>
     </header>
 
+    <div class="net" id="net">You're offline. You can still fill the form; it'll be sent once you're back online.</div>
     <main>
 <style>
 .hero{background:linear-gradient(160deg,var(--navy2),var(--navy));color:#fff;border-radius:22px;padding:18px 16px 16px;text-align:center;position:relative;overflow:hidden}
@@ -167,7 +171,17 @@ h2{font-size:28px;color:var(--navy)}
 .f label{display:block;font-weight:700;font-size:13px;color:var(--navy);margin-bottom:5px}
 .f input{width:100%;height:50px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;font-size:16px;background:#fff;transition:border-color .15s,box-shadow .15s}
 .f input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 4px rgba(22,41,90,.12)}
-.f input.bad{border-color:var(--red)}
+.f input.bad{border-color:var(--red);background:#fff6f7}
+.f input.good{border-color:var(--ok);background:#f4fbf7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5 9-10' fill='none' stroke='%2311905a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center/18px;padding-right:40px}
+.f label .req{color:var(--red)}
+.f label .opt{font-weight:500;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:calc(84px + var(--sab));transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60;max-width:90vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.net{display:none;background:#fff3d1;color:#7a5200;font-size:13px;font-weight:600;text-align:center;padding:6px 10px}
+.net.on{display:block}
+.pending{background:#fff;border:1.5px solid #ffd98a;border-radius:16px;padding:16px;text-align:center;margin-top:10px}
+.pending b{display:block;color:var(--navy);font-size:17px;margin-bottom:4px}
+.pending p{margin:0 0 12px;color:var(--mute);font-size:14px}
 .err{color:var(--red2);font-size:12.5px;margin-top:4px;min-height:0}
 .hint{color:var(--mute);font-size:12.5px;margin-top:4px}
 .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -203,7 +217,7 @@ h2{font-size:28px;color:var(--navy)}
 
           <div class="step on" data-step="1">
             <h2 class="q">Who's playing?</h2>
-            <p class="sub">Pick a category. Only Sobha Nagasandra residents can register.</p>
+            <p class="sub">Tap a category. Only Sobha Nagasandra residents can register.</p>
             <div class="cats" id="cats">
               <button type="button" class="cat" data-cat="Men" aria-pressed="false"><span class="ic" style="background:var(--red)">M</span><span><b>Men</b><small>Play for your block team</small></span></button>
               <button type="button" class="cat" data-cat="U16 Boys" aria-pressed="false"><span class="ic" style="background:#2f6bd8">U16</span><span><b>U16 Boys</b><small>Kids cricket · 24 Jan</small></span></button>
@@ -215,18 +229,18 @@ h2{font-size:28px;color:var(--navy)}
           <div class="step" data-step="2">
             <h2 class="q">About the player</h2>
             <p class="sub" id="s2sub">Just the basics.</p>
-            <div class="f"><label for="name">Player's full name</label><input id="name" autocomplete="name" maxlength="60" placeholder="e.g. Rahul Nair"><div class="err" id="e-name"></div></div>
-            <div class="f kid"><label for="dob">Date of birth</label><input id="dob" type="date"><div class="hint" id="dob-hint"></div><div class="err" id="e-dob"></div></div>
-            <div class="f kid"><label for="parent">Parent / guardian name</label><input id="parent" maxlength="60" autocomplete="off"><div class="err" id="e-parent"></div></div>
-            <div class="f"><label for="phone" id="phone-l">Mobile number</label><input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="10-digit mobile"><div class="err" id="e-phone"></div></div>
+            <div class="f"><label for="name">Player's full name <span class="req">*</span></label><input id="name" autocomplete="name" autocapitalize="words" enterkeyhint="next" maxlength="60" placeholder="e.g. Rahul Nair"><div class="err" id="e-name"></div></div>
+            <div class="f kid"><label for="dob">Date of birth <span class="req">*</span></label><input id="dob" type="date" enterkeyhint="next"><div class="hint" id="dob-hint"></div><div class="err" id="e-dob"></div></div>
+            <div class="f kid"><label for="parent">Parent / guardian name <span class="req">*</span></label><input id="parent" maxlength="60" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="e.g. Suresh Kumar"><div class="err" id="e-parent"></div></div>
+            <div class="f"><label for="phone"><span id="phone-l">Mobile number</span> <span class="req">*</span></label><input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" enterkeyhint="done" maxlength="10" placeholder="10-digit mobile, e.g. 98765 43210"><div class="err" id="e-phone"></div></div>
           </div>
 
           <div class="step" data-step="3">
             <h2 class="q">Where do you live?</h2>
-            <p class="sub">Choose your block and enter the flat number.</p>
+            <p class="sub">Tap your block, then type your flat number.</p>
             <div class="chips" id="blocks"></div>
             <div class="err" id="e-block"></div>
-            <div class="f" style="margin-top:14px"><label for="flat">Flat no.</label><input id="flat" inputmode="numeric" maxlength="6" placeholder="e.g. 504"><div class="err" id="e-flat"></div></div>
+            <div class="f" style="margin-top:14px"><label for="flat">Flat no. <span class="req">*</span></label><input id="flat" inputmode="numeric" enterkeyhint="done" maxlength="6" placeholder="3 to 6 digits, e.g. 504"><div class="err" id="e-flat"></div></div>
           </div>
 
           <div class="step" data-step="4">
@@ -268,6 +282,11 @@ h2{font-size:28px;color:var(--navy)}
           </div>
         </form>
 
+        <div class="pending hide" id="pending">
+          <b>Saved on your phone ✓</b>
+          <p id="pending-t">The network is weak right now. Your registration is safe, and we'll send it automatically as soon as the connection is back. You can keep this page open.</p>
+          <button class="btn red wide" id="retry">Try sending now</button>
+        </div>
         <div class="done hide" id="done">
           <h2 class="q" style="text-align:center">You're in! 🎉</h2>
           <p class="sub" style="text-align:center" id="tk-name"></p>
@@ -353,6 +372,7 @@ h3{font-size:22px;color:var(--navy);margin:18px 0 0}
   </section>
 </div>
 <canvas id="fx"></canvas>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="poster.js" defer></script>
 
 <script>
@@ -363,6 +383,14 @@ const BLOCKS = ["Ruby 3","Ruby 4","Ruby 5","Ruby 6","Ruby 7","Ruby 8","Ruby Plat
 const TEAMS = [["Ruby Mavericks","ruby-mavericks"],["Ruby 2","ruby-2"],["Ruby Platinum","ruby-platinum"],["Garrison","garrison"],["Aspire Titans","aspire-titans"],["Elite","elite"]];
 const CHAMPS = [[2020,"Elite"],[2021,"Aspire"],[2022,"Aspire"],[2023,"Ruby 2"],[2024,"Ruby 2"],[2025,"Aspire"],[2026,"Aspire"],[2027,"You?"]];
 const wide = matchMedia("(min-width:920px)");
+const DRAFT_KEY = "scc27_draft", PENDING_KEY = "scc27_pending";
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  del(k){ try { localStorage.removeItem(k); } catch (e) {} }
+};
+let toastT = 0;
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 3200); }
 const BORN_AFTER = { "U13 Kids": "2014-01-01", "U16 Boys": "2011-01-01" };   // age as on 1 Jan 2027
 const fmt = d => new Date(d + "T00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
@@ -409,6 +437,12 @@ function showStep(n){
   $("next").textContent = n === TOTAL ? "Submit registration" : "Next";
   if (n === 5) fillReview();
   $("v-register").scrollTop = 0;
+  if (n === 2 || n === 3) {
+    const first = [...document.querySelector(`.step[data-step="${n}"]`).querySelectorAll("input")].find(i => i.offsetParent && !i.value);
+    if (first && first.type !== "date") setTimeout(() => first.focus({ preventScroll: true }), 250);
+  }
+  if (n === 4 && isMen()) loadJsQR();   // fetch the QR reader early, quietly
+  saveDraft();
 }
 function syncCat(){
   document.querySelectorAll(".cat").forEach(c => c.setAttribute("aria-pressed", c.dataset.cat === S.cat));
@@ -457,6 +491,34 @@ async function lookup(id){
   } catch (e) {}
 }
 
+const LIVE = {
+  name: () => { const v = $("name").value.trim().replace(/\s+/g, " "); return !v ? "" : /^[A-Za-z][A-Za-z .'-]{2,59}$/.test(v) && v.replace(/[^A-Za-z]/g, "").length >= 3 ? true : "Use letters only, at least 3."; },
+  phone: () => { const v = $("phone").value; return !v ? "" : /^[6-9]\d{9}$/.test(v) ? true : v.length < 10 ? `${10 - v.length} more digit${v.length === 9 ? "" : "s"}` : "Mobile number should start with 6, 7, 8 or 9."; },
+  flat: () => { const v = $("flat").value; return !v ? "" : /^\d{3,6}$/.test(v) ? true : "3 to 6 digits, e.g. 504."; },
+  parent: () => { const v = $("parent").value.trim(); return !v ? "" : /^[A-Za-z][A-Za-z .'-]{1,59}$/.test(v) ? true : "Letters only."; },
+  dob: () => { const v = $("dob").value; if (!v || !S.cat || isMen()) return ""; const lim = BORN_AFTER[S.cat]; return v <= lim ? `Must be born after ${fmt(lim)}.` : v > "2022-01-01" ? "Please check the year." : true; }
+};
+function liveCheck(id, final){
+  const r = LIVE[id](), el = $(id);
+  el.classList.toggle("good", r === true);
+  if (r === true) { err(id, ""); return; }
+  if (final && r) err(id, r); else if (!r) { el.classList.remove("bad"); $("e-" + id).textContent = ""; }
+  else if ($("e-" + id).textContent) err(id, r);   // update an error already showing
+}
+Object.keys(LIVE).forEach(id => {
+  $(id).addEventListener("input", () => liveCheck(id, false));
+  $(id).addEventListener("blur", () => liveCheck(id, true));
+  $(id).addEventListener("change", () => liveCheck(id, true));
+});
+/* Enter moves to the next box, then to Next */
+$("f").addEventListener("keydown", e => {
+  if (e.key !== "Enter" || e.target.tagName !== "INPUT" || e.target.type === "checkbox") return;
+  e.preventDefault();
+  const step = document.querySelector(".step.on");
+  const ins = [...step.querySelectorAll("input:not([type=file]):not([type=checkbox])")].filter(i => i.offsetParent);
+  const i = ins.indexOf(e.target);
+  if (i >= 0 && i < ins.length - 1) ins[i + 1].focus(); else { e.target.blur(); $("next").click(); }
+});
 function err(id, msg){
   const el = $("e-" + id); if (el) el.textContent = msg || "";
   const inp = $(id); if (inp && inp.tagName === "INPUT") inp.classList.toggle("bad", !!msg);
@@ -500,7 +562,8 @@ $("f").addEventListener("submit", e => {
 function loadImg(file){
   return new Promise((ok, bad) => {
     const url = URL.createObjectURL(file), img = new Image();
-    img.onload = () => ok(img); img.onerror = bad; img.src = url;
+    img.decoding = "async";
+    img.onload = () => { ok(img); setTimeout(() => URL.revokeObjectURL(url), 30000); }; img.onerror = bad; img.src = url;
   });
 }
 function canvasOf(img, max){
@@ -522,7 +585,7 @@ function compressPhoto(img){
   const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
   x.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
   let q = 0.72, d = c.toDataURL("image/jpeg", q);
-  while (d.length > 110000 && q > 0.4) { q -= 0.08; d = c.toDataURL("image/jpeg", q); }
+  while (d.length > 95000 && q > 0.4) { q -= 0.08; d = c.toDataURL("image/jpeg", q); }
   return d;
 }
 function compressQR(img){
@@ -546,7 +609,7 @@ function loadJsQR(){
 async function readQR(img){
   const jsQR = await loadJsQR().catch(() => null);
   if (!jsQR) return "";
-  for (const size of [800, 1200, 500]) {
+  for (const size of [800, 1100]) {
     const [c, x] = canvasOf(img, size);
     const r = jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: "attemptBoth" });
     if (r && r.data) return r.data;
@@ -568,7 +631,7 @@ $("file-photo").addEventListener("change", async e => {
     if (isBlank(S.photo)) throw new Error("blank");
     $("ph-photo").innerHTML = `<img src="${S.photo}" alt="Player photo">`;
     $("pick-photo").classList.add("done");
-    $("pt-photo").textContent = "Looking great!";
+    $("pt-photo").textContent = "Looking great!"; saveDraft();
     $("ps-photo").textContent = "Tap to change the photo";
   } catch (x) {
     S.photo = ""; $("pt-photo").textContent = "Add player photo"; $("pick-photo").classList.remove("done");
@@ -596,7 +659,7 @@ $("file-qr").addEventListener("change", async e => {
       $("idok").classList.add("hide"); $("manual").classList.remove("hide");
       $("pt-qr").textContent = "QR added";
     }
-    $("ps-qr").textContent = "Tap to change the image";
+    $("ps-qr").textContent = "Tap to change the image"; saveDraft();
   } catch {
     $("pt-qr").textContent = "Add CricHeroes QR";
     err("pics", "That file couldn't be opened. Please upload a screenshot (JPG or PNG).");
@@ -611,38 +674,91 @@ function fillReview(){
   const id = S.chId || $("chmanual").value.trim();
   $("rv-2").textContent = isMen() ? `+91 ${$("phone").value} · CricHeroes ${id}` : `Parent: ${$("parent").value.trim()} · +91 ${$("phone").value}`;
 }
-async function submit(){
-  const btn = $("next"); err("form", "");
-  btn.disabled = true; btn.innerHTML = '<span class="busy"></span> Submitting…';
+function buildPayload(){
   const id = isMen() ? (S.chId || $("chmanual").value.trim()) : "";
-  const payload = {
+  return {
     category: S.cat, name: $("name").value.trim().replace(/\s+/g, " "), phone: $("phone").value,
-    block: S.block, flat: $("flat").value.trim().toUpperCase(),
+    block: S.block, flat: $("flat").value.trim(),
     dob: isMen() ? "" : $("dob").value, parent: isMen() ? "" : $("parent").value.trim(),
     cricheroesId: id, cricheroesLink: isMen() ? (S.chUrl || "https://cricheroes.com/player-profile/" + id) : "",
     idSource: isMen() ? (S.chId ? "QR" : "Manual") : "",
     photo: S.photo, qr: isMen() ? S.qr : "", agreed: true,
     moment: $("moment").value.trim().slice(0, 70)
   };
+}
+/* one POST with a time limit */
+async function postOnce(payload, ms){
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms);
   try {
-    const out = await (await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) })).json();
-    if (!out.ok) { err("form", out.message || "Couldn't submit. Please try again."); return; }
-    $("tk-name").textContent = `${payload.name} · ${payload.category} · ${payload.block} · Reg no. ${out.regNo}`;
-    const msg = `I've registered for Sobha Cricket Carnival 2027! 🏏 Reg no. ${out.regNo}. Register here: ${location.href.split("#")[0].split("?")[0]}`;
-    $("wa").href = "https://wa.me/?text=" + encodeURIComponent(msg);
-    $("f").classList.add("hide"); document.querySelector(".prog").classList.add("hide");
-    $("done").classList.remove("hide"); $("v-register").scrollTop = 0;
-    confetti();
-    makePoster({ ...payload, regNo: out.regNo, journey: out.journey || null, profile: out.profile || null, msg });
-  } catch {
-    err("form", "Couldn't reach the server. Check your internet and try again.");
+    const r = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload), signal: ctl.signal });
+    return await r.json();
+  } finally { clearTimeout(tm); }
+}
+/* retries with growing waits; safe because the server treats a repeat as the same registration */
+async function sendWithRetry(payload, onTry){
+  const waits = [0, 2000, 5000, 9000];
+  let lastErr;
+  for (let i = 0; i < waits.length; i++) {
+    if (waits[i]) await new Promise(r => setTimeout(r, waits[i]));
+    if (!navigator.onLine) { lastErr = new Error("offline"); break; }
+    onTry && onTry(i);
+    try { return await postOnce(payload, i < 2 ? 30000 : 45000); } catch (e) { lastErr = e; }
+  }
+  throw lastErr || new Error("network");
+}
+const STAGES = ["Sending your registration…", "Network is slow, still trying…", "Trying again, please wait…", "One last try…"];
+async function submit(){
+  const btn = $("next"); err("form", "");
+  btn.disabled = true; $("back").disabled = true;
+  const payload = buildPayload();
+  try {
+    const out = await sendWithRetry(payload, i => { btn.innerHTML = '<span class="busy"></span> ' + STAGES[i]; });
+    if (!out.ok) { err("form", out.message || "Couldn't submit. Please check the details."); return; }
+    store.del(PENDING_KEY); store.del(DRAFT_KEY);
+    showSuccess(payload, out);
+  } catch (e) {
+    store.set(PENDING_KEY, payload);           // keep it on the phone and send later
+    showPending();
   } finally {
-    btn.disabled = false; btn.textContent = "Submit registration";
+    btn.disabled = false; $("back").disabled = false; btn.textContent = "Submit registration";
   }
 }
+function showSuccess(payload, out){
+  $("pending").classList.add("hide");
+  $("tk-name").textContent = `${payload.name} · ${payload.category} · ${payload.block} · Reg no. ${out.regNo}`;
+  const msg = `I've registered for Sobha Cricket Carnival 2027! 🏏 Reg no. ${out.regNo}. Register here: ${location.href.split("#")[0].split("?")[0]}`;
+  $("wa").href = "https://wa.me/?text=" + encodeURIComponent(msg);
+  $("f").classList.add("hide"); document.querySelector(".prog").classList.add("hide");
+  $("done").classList.remove("hide"); go("register"); $("v-register").scrollTop = 0;
+  confetti();
+  makePoster({ ...payload, regNo: out.regNo, journey: out.journey || null, profile: out.profile || null, msg });
+}
+function showPending(){
+  $("f").classList.add("hide"); document.querySelector(".prog").classList.add("hide");
+  $("pending").classList.remove("hide"); go("register"); $("v-register").scrollTop = 0;
+}
+let flushing = false;
+async function flushPending(manual){
+  const p = store.get(PENDING_KEY);
+  if (!p || flushing) return;
+  if (!navigator.onLine) { if (manual) toast("Still offline. We'll send it when you're back online."); return; }
+  flushing = true; const b = $("retry"); b.disabled = true; b.innerHTML = '<span class="busy"></span> Sending…';
+  try {
+    const out = await sendWithRetry(p);
+    store.del(PENDING_KEY); store.del(DRAFT_KEY);
+    if (out.ok) showSuccess(p, out);
+    else { $("pending").classList.add("hide"); $("f").classList.remove("hide"); document.querySelector(".prog").classList.remove("hide"); err("form", out.message || "Please check the details."); }
+  } catch (e) { if (manual) toast("Network is still weak. Your registration is safe on this phone."); }
+  finally { flushing = false; b.disabled = false; b.textContent = "Try sending now"; }
+}
+$("retry").addEventListener("click", () => flushPending(true));
+addEventListener("online", () => { $("net").classList.remove("on"); flushPending(); });
+addEventListener("offline", () => $("net").classList.add("on"));
+if (!navigator.onLine) $("net").classList.add("on");
 $("again").addEventListener("click", () => {
   $("f").reset();
   Object.assign(S, { cat: "", block: "", photo: "", qr: "", chId: "", chUrl: "", journey: null }); lastLook = "";
+  store.del(DRAFT_KEY); document.querySelectorAll(".f input").forEach(i => i.classList.remove("good", "bad"));
   $("welcome").classList.add("hide");
   document.querySelectorAll(".chip,.cat").forEach(x => x.setAttribute("aria-pressed", "false"));
   document.querySelectorAll(".pick").forEach(x => x.classList.remove("done"));
@@ -702,7 +818,47 @@ function confetti(){
   })(t0);
 }
 
+/* ---------- autosave the unfinished form (survives refresh / weak network) ---------- */
+const FIELDS = ["name", "phone", "flat", "dob", "parent", "moment", "chmanual"];
+let saveT = 0;
+function saveDraft(){
+  clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    if (!S.cat) return;
+    const d = { step: S.step, cat: S.cat, block: S.block, chId: S.chId, chUrl: S.chUrl, agree: $("agree").checked };
+    FIELDS.forEach(f => d[f] = $(f).value);
+    d.photo = S.photo; d.qr = S.qr;
+    if (!store.set(DRAFT_KEY, d)) { d.photo = d.qr = ""; store.set(DRAFT_KEY, d); }
+  }, 400);
+}
+$("f").addEventListener("input", saveDraft); $("f").addEventListener("click", saveDraft);
+function setPick(which, src, title, sub){
+  $("ph-" + which).innerHTML = `<img src="${src}" alt="">`; $("pick-" + which).classList.add("done");
+  $("pt-" + which).textContent = title; $("ps-" + which).textContent = sub;
+}
+function restoreDraft(){
+  const d = store.get(DRAFT_KEY);
+  if (!d || !d.cat) return false;
+  S.cat = d.cat; S.block = d.block || ""; S.chId = d.chId || ""; S.chUrl = d.chUrl || "";
+  FIELDS.forEach(f => { if (d[f] != null) $(f).value = d[f]; });
+  $("agree").checked = !!d.agree;
+  document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x.dataset.block === S.block));
+  if (d.photo) { S.photo = d.photo; setPick("photo", d.photo, "Looking great!", "Tap to change the photo"); }
+  if (d.qr) { S.qr = d.qr; setPick("qr", d.qr, S.chId ? "QR read successfully" : "QR added", "Tap to change the image"); }
+  if (S.chId) { $("chid").textContent = S.chId; $("chlink").href = S.chUrl || "https://cricheroes.com/player-profile/" + S.chId; $("idok").classList.remove("hide"); }
+  else if (d.qr) $("manual").classList.remove("hide");
+  syncCat(); go("register"); showStep(Math.min(Math.max(1, d.step || 2), 5));
+  const id = S.chId || $("chmanual").value; if (/^\d{4,10}$/.test(id)) lookup(id);
+  toast("Welcome back! We kept your unfinished form.");
+  return true;
+}
+
 syncCat();
+if (store.get(PENDING_KEY)) { showPending(); flushPending(); } else restoreDraft();
+
+/* offline-ready: cache the app so it opens instantly next time */
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+addEventListener("error", e => { /* never leave the button stuck */ const b = $("next"); if (b && b.disabled && !$("next").innerHTML.includes("busy")) b.disabled = false; });
 }
 </script>
 </body>
