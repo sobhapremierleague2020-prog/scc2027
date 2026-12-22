@@ -252,12 +252,24 @@ h2{font-size:28px;color:var(--navy)}
                 <span><b id="pt-photo">Add player photo</b><small id="ps-photo">Take a selfie or choose from gallery</small></span>
               </button>
               <div class="men">
+                <details class="guide" id="qrguide" open>
+                  <summary><span class="gi">?</span> How to get your CricHeroes QR <small>1 minute</small></summary>
+                  <ol>
+                    <li><b>Open the CricHeroes app</b> on your phone. <a href="https://cricheroes.com/" target="_blank" rel="noopener" class="glink">Open CricHeroes ›</a></li>
+                    <li><b>Go to your profile.</b> Tap your photo or name to open your player profile.</li>
+                    <li><b>Find your QR code.</b> Tap the QR icon on your profile (or tap <i>Share</i> and choose QR).</li>
+                    <li><b>Take a screenshot</b> of the QR, come back here, and tap <b>Add CricHeroes QR</b> below.</li>
+                  </ol>
+                  <p class="gnote">✓ Your form is saved. Switch to CricHeroes and come back any time; you'll continue right where you stopped.</p>
+                  <p class="gnote alt">Can't find a QR? On your CricHeroes profile tap <b>Share</b>, copy the link, and paste it in the box that appears under <b>Type ID / paste link instead</b>.</p>
+                </details>
                 <button type="button" class="pick" id="pick-qr">
                   <span class="ph" id="ph-qr"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h3v-3"/></svg></span>
-                  <span><b id="pt-qr">Add CricHeroes QR</b><small id="ps-qr">CricHeroes app › Profile › Share/QR › screenshot</small></span>
+                  <span><b id="pt-qr">Add CricHeroes QR</b><small id="ps-qr">Upload the screenshot of your QR</small></span>
                 </button>
+                <button type="button" class="linkbtn" id="showmanual">Type ID / paste link instead</button>
                 <div class="idok hide" id="idok">CricHeroes ID <b id="chid"></b> · <a id="chlink" target="_blank" rel="noopener">View profile</a></div>
-                <div class="f hide" id="manual" style="margin-top:10px"><label for="chmanual">Couldn't read the QR. Type your CricHeroes ID</label><input id="chmanual" inputmode="numeric" maxlength="10" placeholder="Numbers from your profile link"></div>
+                <div class="f hide" id="manual" style="margin-top:10px"><label for="chmanual" id="manual-l">CricHeroes ID or profile link</label><input id="chmanual" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 3381424 or paste your profile link"><div class="hint" id="manual-h">The ID is the number in your profile link: cricheroes.com/player-profile/<b>3381424</b>/your-name</div></div>
                 <div class="welcome hide" id="welcome"></div>
               </div>
               <div class="f" style="margin:0"><label for="moment" id="moment-l">Your proudest cricket moment <span style="font-weight:500;color:var(--mute)">(optional, goes on your poster)</span></label><input id="moment" maxlength="70" placeholder="e.g. Hit 3 sixes in the last over to win the final"></div>
@@ -317,6 +329,19 @@ h2{font-size:28px;color:var(--navy)}
 .pmake{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:600;gap:8px;grid-auto-flow:column;align-content:center;justify-content:center}
 .busy.dark{border-color:rgba(255,255,255,.3);border-top-color:#fff}
 .cta-row.two{grid-template-columns:1fr 1fr}
+.guide{background:#fff;border:1.5px solid #cfe0ff;border-radius:16px;margin-bottom:10px;overflow:hidden}
+.guide summary{list-style:none;cursor:pointer;padding:12px 14px;font-weight:700;color:var(--navy);display:flex;align-items:center;gap:10px;background:#eef4ff}
+.guide summary::-webkit-details-marker{display:none}
+.guide summary small{margin-left:auto;font-weight:600;color:#2f6bd8;font-size:12px}
+.guide summary::after{content:"▾";color:#2f6bd8;transition:transform .2s}
+.guide:not([open]) summary::after{transform:rotate(-90deg)}
+.gi{width:24px;height:24px;border-radius:50%;background:#2f6bd8;color:#fff;display:grid;place-items:center;font-size:14px;flex:none}
+.guide ol{margin:0;padding:10px 14px 4px 36px;display:grid;gap:8px;font-size:14px;color:var(--ink)}
+.guide li::marker{color:#2f6bd8;font-weight:800}
+.glink{display:inline-block;margin-left:4px;color:#2f6bd8;font-weight:700;text-decoration:none}
+.gnote{margin:6px 14px 10px;font-size:13px;color:var(--ok);font-weight:600}
+.gnote.alt{color:var(--mute);font-weight:500;margin-top:0}
+.linkbtn{display:block;margin:8px auto 0;color:#2f6bd8;font-weight:600;font-size:14px;padding:8px;text-decoration:underline}
 .welcome{margin-top:8px;border-radius:12px;padding:10px 12px;font-size:14px;background:linear-gradient(90deg,#fff3d1,#ffe7ec);color:var(--navy);border:1px solid #ffd98a}
 .welcome b{color:var(--red)}
 </style>
@@ -469,7 +494,27 @@ $("blocks").addEventListener("click", e => {
   document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === c));
 });
 $("phone").addEventListener("input", e => e.target.value = e.target.value.replace(/\D/g, "").slice(0, 10));
-$("chmanual").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, ""); lookupSoon(e.target.value); });
+$("showmanual").addEventListener("click", () => { $("manual").classList.remove("hide"); $("chmanual").focus(); });
+let resolveT = 0;
+$("chmanual").addEventListener("input", e => {
+  const v = e.target.value.trim();
+  clearTimeout(resolveT); err("pics", "");
+  if (/^\d+$/.test(v) || !v) { $("manual-h").textContent = v && v.length < 4 ? "Keep typing your ID…" : "The ID is the number in your profile link."; lookupSoon(v); return; }
+  const m = v.match(/player-profile\/(\d{3,10})/i);
+  if (m) { e.target.value = m[1]; $("manual-h").textContent = "Got it! ID taken from your link."; lookupSoon(m[1]); saveDraft(); return; }
+  if (/chshare\.link|crichero\.es|cricheroes\./i.test(v)) {
+    $("manual-h").textContent = "Reading your link…";
+    resolveT = setTimeout(async () => {
+      try {
+        const r = await (await fetch(SCRIPT_URL + "?resolve=" + encodeURIComponent(v))).json();
+        if (r.id) { $("chmanual").value = r.id; $("manual-h").textContent = "Got it! ID taken from your link."; lookup(String(r.id)); saveDraft(); }
+        else $("manual-h").textContent = "Couldn't read that link. Please type the number from your profile link.";
+      } catch (x) { $("manual-h").textContent = "Network is slow. Please type the number from your profile link."; }
+    }, 300);
+    return;
+  }
+  $("manual-h").textContent = "Please type only the number, or paste your CricHeroes profile link.";
+});
 $("flat").addEventListener("input", e => e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6));
 $("name").addEventListener("input", e => { if (/[^A-Za-z .'-]/.test(e.target.value)) e.target.value = e.target.value.replace(/[^A-Za-z .'-]/g, ""); });
 $("parent").addEventListener("input", e => { if (/[^A-Za-z .'-]/.test(e.target.value)) e.target.value = e.target.value.replace(/[^A-Za-z .'-]/g, ""); });
@@ -545,7 +590,7 @@ function validate(n){
     const id = S.chId || $("chmanual").value.trim();
     const m = !S.photo ? "Please add the player's photo."
       : isMen() && !S.qr ? "Please add your CricHeroes QR."
-      : isMen() && !/^\d{3,10}$/.test(id) ? "Please type your CricHeroes ID below the QR." : "";
+      : isMen() && !/^\d{3,10}$/.test(id) ? "Please type your CricHeroes ID (or paste your profile link) below the QR." : "";
     ok = err("pics", m);
   }
   if (n === 5) ok = err("agree", $("agree").checked ? "" : "Please tick to confirm.");
@@ -654,9 +699,10 @@ $("file-qr").addEventListener("change", async e => {
       $("chid").textContent = S.chId;
       $("chlink").href = S.chUrl || "https://cricheroes.com/player-profile/" + S.chId;
       $("idok").classList.remove("hide"); $("manual").classList.add("hide");
-      $("pt-qr").textContent = "QR read successfully"; lookup(S.chId);
+      $("pt-qr").textContent = "QR read successfully"; lookup(S.chId); $("qrguide").open = false;
     } else {
       $("idok").classList.add("hide"); $("manual").classList.remove("hide");
+      $("manual-l").textContent = "We couldn't read the QR. Type your CricHeroes ID or paste your profile link";
       $("pt-qr").textContent = "QR added";
     }
     $("ps-qr").textContent = "Tap to change the image"; saveDraft();
@@ -766,7 +812,8 @@ $("again").addEventListener("click", () => {
   $("ph-qr").innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h3v-3"/></svg>';
   $("pt-photo").textContent = "Add player photo"; $("ps-photo").textContent = "Take a selfie or choose from gallery";
   $("pt-qr").textContent = "Add CricHeroes QR"; $("ps-qr").textContent = "CricHeroes app › Profile › Share/QR › screenshot";
-  $("idok").classList.add("hide"); $("manual").classList.add("hide");
+  $("idok").classList.add("hide"); $("manual").classList.add("hide"); $("qrguide").open = true;
+  $("manual-l").textContent = "CricHeroes ID or profile link"; $("manual-h").textContent = "The ID is the number in your profile link.";
   $("done").classList.add("hide"); $("f").classList.remove("hide"); document.querySelector(".prog").classList.remove("hide");
   syncCat(); showStep(1);
 });
@@ -832,6 +879,9 @@ function saveDraft(){
   }, 400);
 }
 $("f").addEventListener("input", saveDraft); $("f").addEventListener("click", saveDraft);
+function saveNow(){ saveDraft(); clearTimeout(saveT); if (S.cat) { const d = { step: S.step, cat: S.cat, block: S.block, chId: S.chId, chUrl: S.chUrl, agree: $("agree").checked, photo: S.photo, qr: S.qr }; FIELDS.forEach(f => d[f] = $(f).value); if (!store.set(DRAFT_KEY, d)) { d.photo = d.qr = ""; store.set(DRAFT_KEY, d); } } }
+document.addEventListener("visibilitychange", () => { if (document.hidden) saveNow(); });
+addEventListener("pagehide", saveNow);
 function setPick(which, src, title, sub){
   $("ph-" + which).innerHTML = `<img src="${src}" alt="">`; $("pick-" + which).classList.add("done");
   $("pt-" + which).textContent = title; $("ps-" + which).textContent = sub;
@@ -845,6 +895,8 @@ function restoreDraft(){
   document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x.dataset.block === S.block));
   if (d.photo) { S.photo = d.photo; setPick("photo", d.photo, "Looking great!", "Tap to change the photo"); }
   if (d.qr) { S.qr = d.qr; setPick("qr", d.qr, S.chId ? "QR read successfully" : "QR added", "Tap to change the image"); }
+  if (S.chId) $("qrguide").open = false;
+  if ($("chmanual").value) $("manual").classList.remove("hide");
   if (S.chId) { $("chid").textContent = S.chId; $("chlink").href = S.chUrl || "https://cricheroes.com/player-profile/" + S.chId; $("idok").classList.remove("hide"); }
   else if (d.qr) $("manual").classList.remove("hide");
   syncCat(); go("register"); showStep(Math.min(Math.max(1, d.step || 2), 5));
