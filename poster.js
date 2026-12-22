@@ -180,7 +180,11 @@
     // footer
     x.fillStyle = C.red; x.fillRect(0, H - 92, W, 92);
     x.fillStyle = "#fff"; x.font = `800 40px ${D}`; x.textAlign = "left"; x.fillText(d.regNo, 50, H - 32);
-    x.textAlign = "right"; x.font = `600 24px ${B}`; x.fillText("One Community. Many Teams. One Championship!", W - 50, H - 38);
+    const org = await img(d.org);
+    let tx = W - 50;
+    if (org) { x.save(); x.beginPath(); x.arc(W - 88, H - 46, 38, 0, 7); x.fillStyle = "#fff"; x.fill(); x.clip(); x.drawImage(org, W - 126, H - 84, 76, 76); x.restore(); tx = W - 140; }
+    x.textAlign = "right"; x.fillStyle = C.gold; x.font = `800 15px ${B}`; x.fillText("ORGANISED BY", tx, H - 66);
+    x.fillStyle = "#fff"; x.font = `700 19px ${B}`; x.fillText("Sobha Nagasandra Apartment Owners", tx, H - 43); x.fillText("Welfare Association", tx, H - 20);
     return c;
   }
 
